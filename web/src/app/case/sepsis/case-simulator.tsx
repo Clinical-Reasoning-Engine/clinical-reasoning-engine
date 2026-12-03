@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import caseJson from "@/demo-case/sepsis-case.json";
 import {
   CASE_TITLE,
   DIAGNOSES,
@@ -12,14 +11,15 @@ import {
   TEACHING_POINTS,
   type OrderId,
   type Speaker,
-} from "@/demo-case/content";
-import { actionForHour, nodeFor, scoreDecisions, trajectory, type Action, type CaseData, type HourLog } from "@/lib/sim";
-import { toneFor } from "@/lib/diagnose/vitals-display";
-import { classifyVital } from "@/lib/vitals";
+  sepsisManageCase,
+} from "@/services/manage";
+import { actionForHour, nodeFor, scoreDecisions, trajectory, type Action, type CaseData, type HourLog } from "@/domain/manage/sim";
+import { toneFor } from "@/ui/vitals-tone";
+import { classifyVital } from "@/domain/vitals";
 
 import { TrendChart } from "./trend-chart";
 
-const data = caseJson as unknown as CaseData;
+const data: CaseData = sepsisManageCase;
 const MAX_HOUR = 6;
 const ONE_TIME: OrderId[] = ["cultures", "lactate", "xray", "antibiotics", "norepinephrine"];
 

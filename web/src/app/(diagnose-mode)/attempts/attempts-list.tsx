@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useAuth } from "@/components/auth/auth-provider";
-import { clearSavedAttempt } from "@/components/diagnose/attempt-provider";
-import { listAttemptRecords } from "@/lib/attempt-store";
-import type { AttemptRecord } from "@/lib/diagnose/attempt-history";
-import type { SlotVerdict } from "@/lib/diagnose/grade";
-import { stepHref } from "@/lib/diagnose/steps";
+import { useAuth } from "@/ui/auth/auth-provider";
+import { clearSavedAttempt } from "@/ui/diagnose/attempt-provider";
+import { listMyAttempts, type AttemptRecord } from "@/services/attempts";
+import { describeError } from "@/shared/layer-error";
+import type { SlotVerdict } from "@/domain/diagnose/grade";
+import { stepHref } from "@/domain/diagnose/steps";
 
 const FIRST_VERDICT: Partial<Record<SlotVerdict, string>> = {
   correct: "#1 right",
@@ -27,10 +27,10 @@ export function AttemptsList() {
   useEffect(() => {
     if (!uid) return;
     let cancelled = false;
-    listAttemptRecords(uid).then(
+    listMyAttempts(uid).then(
       (records) => !cancelled && setLoaded({ for: uid, records }),
       (error) => {
-        console.error("Couldn't load attempts", error);
+        console.error("Couldn't load attempts:", describeError(error));
         if (!cancelled) setLoaded({ for: uid, error: true });
       },
     );

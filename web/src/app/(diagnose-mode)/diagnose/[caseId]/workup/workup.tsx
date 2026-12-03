@@ -7,14 +7,14 @@
 
 import { useRouter } from "next/navigation";
 
-import { useAttempt } from "@/components/diagnose/attempt-provider";
-import { DifferentialForm } from "@/components/diagnose/differential-form";
-import { HistoryChat } from "@/components/diagnose/history-chat";
-import { HistoryTracker } from "@/components/diagnose/history-tracker";
-import { TestOrderPanel } from "@/components/diagnose/test-order-panel";
-import { VitalsPanel } from "@/components/diagnose/vitals-panel";
-import type { DiagnosisOption, HistoryItem, TestItem, VitalKey } from "@/lib/diagnose/case-types";
-import { stepHref } from "@/lib/diagnose/steps";
+import { useAttempt } from "@/ui/diagnose/attempt-provider";
+import { DifferentialForm } from "@/ui/diagnose/differential-form";
+import { HistoryChat } from "@/ui/diagnose/history-chat";
+import { HistoryTracker } from "@/ui/diagnose/history-tracker";
+import { TestOrderPanel } from "@/ui/diagnose/test-order-panel";
+import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
+import type { DiagnosisOption, HistoryItem, TestItem, VitalKey } from "@/domain/diagnose/case-types";
+import { stepHref } from "@/domain/diagnose/steps";
 
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });

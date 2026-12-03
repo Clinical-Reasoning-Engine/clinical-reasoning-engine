@@ -3,8 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { useAuth } from "@/components/auth/auth-provider";
-import { safeNextPath, signInErrorMessage } from "@/lib/auth-utils";
+import { useAuth } from "@/ui/auth/auth-provider";
+import { safeNextPath, signInErrorMessage } from "@/services/auth";
 
 export function LoginForm() {
   const { status, googleAvailable, signInWithGoogle, continueAsGuest } = useAuth();

@@ -4,25 +4,24 @@
 
 import Link from "next/link";
 
-import { RequireAuth } from "@/components/auth/require-auth";
-import { UserBar } from "@/components/auth/user-bar";
-import { AttemptProvider } from "@/components/diagnose/attempt-provider";
-import { Disclaimer } from "@/components/diagnose/disclaimer";
-import { PatientBanner } from "@/components/diagnose/patient-banner";
-import { StepNav } from "@/components/diagnose/step-nav";
-import { chartForStudent, getDiagnoseCase, patientLine } from "@/lib/diagnose/cases";
-import { DIAGNOSE_CASE_IDS } from "@/lib/diagnose/steps";
+import { RequireAuth } from "@/ui/auth/require-auth";
+import { UserBar } from "@/ui/auth/user-bar";
+import { AttemptProvider } from "@/ui/diagnose/attempt-provider";
+import { Disclaimer } from "@/ui/diagnose/disclaimer";
+import { PatientBanner } from "@/ui/diagnose/patient-banner";
+import { StepNav } from "@/ui/diagnose/step-nav";
+import { caseIds, chartForStudent, getCase, patientLine } from "@/services/cases";
 
 // Build one set of pages per known case; any other /diagnose/<id> is a 404.
 export function generateStaticParams() {
-  return DIAGNOSE_CASE_IDS.map((caseId) => ({ caseId }));
+  return caseIds().map((caseId) => ({ caseId }));
 }
 export const dynamicParams = false;
 
 export default async function DiagnoseCaseLayout({ children, params }: LayoutProps<"/diagnose/[caseId]">) {
   const { caseId } = await params;
   // dynamicParams = false means only known ids reach this layout.
-  const diagnoseCase = getDiagnoseCase(caseId)!;
+  const diagnoseCase = getCase(caseId)!;
   const { patient, title, openingVitals } = diagnoseCase;
 
   return (

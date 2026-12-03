@@ -1,4 +1,4 @@
-import type { Vitals } from "@/lib/sim";
+import type { Vitals } from "@/domain/manage/sim";
 
 type Series = { label: string; values: Vitals[]; color: string; dashed?: boolean };
 type Metric = "map" | "hr";

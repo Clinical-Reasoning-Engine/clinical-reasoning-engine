@@ -1,0 +1,32 @@
+// Data layer: where the Diagnose-mode cases live. Looks a case up by the id in
+// the URL (/diagnose/<id>). Pages don't import this directly; they go through
+// services/cases.ts, which decides what is safe to show a student.
+
+import { sepsisDiagnoseCase } from "@/data-access/cases/real-record/diagnose-sepsis";
+import { painAfterABigMealCase } from "@/data-access/cases/synthetic/pain-after-a-big-meal";
+import { rightLowerBellyPainCase } from "@/data-access/cases/synthetic/right-lower-belly-pain";
+import { tiredAndAlwaysColdCase } from "@/data-access/cases/synthetic/tired-and-always-cold";
+import { vomitingAndThirstCase } from "@/data-access/cases/synthetic/vomiting-and-thirst";
+import { wateryDiarrheaCase } from "@/data-access/cases/synthetic/watery-diarrhea";
+
+import type { DiagnoseCase } from "@/domain/diagnose/case-types";
+import { DIAGNOSE_CASE_IDS, type DiagnoseCaseId } from "@/domain/diagnose/steps";
+
+const CASES: Record<DiagnoseCaseId, DiagnoseCase> = {
+  sepsis: sepsisDiagnoseCase,
+  "right-lower-belly-pain": rightLowerBellyPainCase,
+  "vomiting-and-thirst": vomitingAndThirstCase,
+  "pain-after-a-big-meal": painAfterABigMealCase,
+  "watery-diarrhea": wateryDiarrheaCase,
+  "tired-and-always-cold": tiredAndAlwaysColdCase,
+};
+
+/** The case for this id, or null if there is no such case. */
+export function getDiagnoseCase(id: string): DiagnoseCase | null {
+  return (CASES as Record<string, DiagnoseCase>)[id] ?? null;
+}
+
+/** Every case, in the order of DIAGNOSE_CASE_IDS. */
+export function allDiagnoseCases(): DiagnoseCase[] {
+  return DIAGNOSE_CASE_IDS.map((id) => CASES[id]);
+}

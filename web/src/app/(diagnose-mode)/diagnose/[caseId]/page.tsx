@@ -6,13 +6,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { VitalsPanel } from "@/components/diagnose/vitals-panel";
-import { getDiagnoseCase, patientLine } from "@/lib/diagnose/cases";
-import { stepHref } from "@/lib/diagnose/steps";
+import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
+import { getCase, patientLine } from "@/services/cases";
+import { stepHref } from "@/domain/diagnose/steps";
 
 export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose/[caseId]">) {
   const { caseId } = await params;
-  const diagnoseCase = getDiagnoseCase(caseId);
+  const diagnoseCase = getCase(caseId);
   if (!diagnoseCase) notFound();
   const { patient, chiefComplaint, setting, openingVitals, place, origin, about } = diagnoseCase;
 
