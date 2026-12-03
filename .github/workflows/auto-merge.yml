@@ -1,0 +1,47 @@
+# Turns on GitHub's auto-merge for every ready pull request, so it merges into
+# main by itself the moment `web-checks` (all tests + AI review) is green.
+# Nothing merges with a red check: GitHub waits for the required check.
+#
+# Off switches:
+#   - Draft PRs are never auto-merged. Mark the PR "Ready for review" to opt in.
+#   - Add the label `no-auto-merge` to any PR to stop it (removing the label turns it back on).
+#   - Emergency: in branch protection, set required approvals back to 1.
+#
+# Needs (once): Settings → General → Pull Requests → "Allow auto-merge".
+# Uses squash merges, so each PR becomes one commit on main.
+
+name: Auto-merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable or disable auto-merge
+    runs-on: ubuntu-latest
+    # Only PRs from branches in this repo (never forks).
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      IS_DRAFT: ${{ github.event.pull_request.draft }}
+      OPTED_OUT: ${{ contains(github.event.pull_request.labels.*.name, 'no-auto-merge') }}
+    steps:
+      - name: Decide
+        run: |
+          if [ "$IS_DRAFT" = "true" ] || [ "$OPTED_OUT" = "true" ]; then
+            echo "Draft or labeled no-auto-merge: turning auto-merge off."
+            gh pr merge --disable-auto "$PR_URL" || true
+            exit 0
+          fi
+          if gh pr merge --auto --squash "$PR_URL"; then
+            echo "Auto-merge is on: this PR merges when all checks pass."
+          else
+            echo "::warning::Couldn't turn on auto-merge. Check Settings → General → 'Allow auto-merge'. The PR can still be merged by hand once checks pass."
+          fi

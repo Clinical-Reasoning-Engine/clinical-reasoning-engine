@@ -13,7 +13,7 @@ Python trajectory-matching engine (owner: Arad).
    closest to S (standardized vitals plus last hour's MAP change) and averages their next-hour change.
 3. The script picks one textbook septic stay as the case patient (fever, HR > 100, RR > 20,
    MAP < 65), leaves it out of the matching pool, precomputes every action path for 6 hours
-   (1,093 states), and writes `web/src/demo-case/sepsis-case.json` for the web app.
+   (1,093 states), and writes `web/src/data/cases/real-record/sepsis-case.json` for the web app.
 
 The web app never runs Python: it looks up the precomputed state for the student's path.
 
@@ -30,8 +30,8 @@ The web app never runs Python: it looks up the precomputed state for the student
 ```bash
 pip install -r requirements.txt ruff pytest
 ruff check . && pytest
-python build_case.py <path to mimic-iv-clinical-database-demo-2.2> ../web/src/demo-case/sepsis-case.json
+python build_case.py <path to mimic-iv-clinical-database-demo-2.2> ../web/src/data/cases/real-record/sepsis-case.json
 ```
 
 **Never commit credentialed MIMIC data or anything derived from it.** Only the open-access
-demo may be used (see `web/src/demo-case/README.md`).
+demo may be used (see `web/src/data/cases/real-record/README.md`).

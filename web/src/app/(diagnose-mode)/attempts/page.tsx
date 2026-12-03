@@ -4,9 +4,9 @@
 
 import Link from "next/link";
 
-import { RequireAuth } from "@/components/auth/require-auth";
-import { UserBar } from "@/components/auth/user-bar";
-import { Disclaimer } from "@/components/diagnose/disclaimer";
+import { RequireAuth } from "@/ui/auth/require-auth";
+import { UserBar } from "@/ui/auth/user-bar";
+import { Disclaimer } from "@/ui/diagnose/disclaimer";
 
 import { AttemptsList } from "./attempts-list";
 

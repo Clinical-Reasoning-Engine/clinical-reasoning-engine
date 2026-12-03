@@ -4,7 +4,7 @@
 // case. The Manage-mode POC at /case/sepsis is outside this group and doesn't
 // load Firebase at all.
 
-import { AuthProvider } from "@/components/auth/auth-provider";
+import { AuthProvider } from "@/ui/auth/auth-provider";
 
 export default function DiagnoseModeLayout({ children }: { children: React.ReactNode }) {
   return (

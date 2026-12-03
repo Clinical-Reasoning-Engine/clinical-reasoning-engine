@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Disclaimer } from "@/components/diagnose/disclaimer";
+import { Disclaimer } from "@/ui/diagnose/disclaimer";
 
 import { LoginForm } from "./login-form";
 

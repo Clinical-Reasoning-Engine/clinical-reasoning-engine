@@ -4,13 +4,13 @@
 
 import { notFound } from "next/navigation";
 
-import { getDiagnoseCase } from "@/lib/diagnose/cases";
+import { getCase } from "@/services/cases";
 
 import { Workup } from "./workup";
 
 export default async function DiagnoseWorkupPage({ params }: PageProps<"/diagnose/[caseId]/workup">) {
   const { caseId } = await params;
-  const c = getDiagnoseCase(caseId);
+  const c = getCase(caseId);
   if (!c) notFound();
   return (
     <Workup

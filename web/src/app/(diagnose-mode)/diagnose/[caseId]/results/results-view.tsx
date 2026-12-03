@@ -9,13 +9,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { useAuth } from "@/components/auth/auth-provider";
-import { useAttempt } from "@/components/diagnose/attempt-provider";
-import { saveAttemptRecord } from "@/lib/attempt-store";
-import { buildAttemptRecord } from "@/lib/diagnose/attempt-history";
-import { SOURCE_LABELS, type Source } from "@/lib/diagnose/case-types";
-import type { GradeResult, SlotVerdict } from "@/lib/diagnose/grade";
-import { stepHref } from "@/lib/diagnose/steps";
+import { useAuth } from "@/ui/auth/auth-provider";
+import { useAttempt } from "@/ui/diagnose/attempt-provider";
+import { SOURCE_LABELS, type Source } from "@/domain/diagnose/case-types";
+import type { GradeResult, SlotVerdict } from "@/domain/diagnose/grade";
+import { stepHref } from "@/domain/diagnose/steps";
+import { saveGradedAttempt } from "@/services/attempts";
+import { describeError } from "@/shared/layer-error";
 
 import { gradeMyAttempt, type GradeResponse } from "./actions";
 
@@ -67,10 +67,10 @@ export function ResultsView({ caseId, caseTitle }: { caseId: string; caseTitle: 
   useEffect(() => {
     if (!graded || !uid || !submittedAt) return;
     let cancelled = false;
-    saveAttemptRecord(uid, buildAttemptRecord(graded, attempt, caseTitle)).then(
+    saveGradedAttempt(uid, graded, attempt, caseTitle).then(
       () => !cancelled && setSaved({ for: submittedAt, ok: true }),
       (error) => {
-        console.error("Couldn't save the attempt", error);
+        console.error("Couldn't save the attempt:", describeError(error));
         if (!cancelled) setSaved({ for: submittedAt, ok: false });
       },
     );

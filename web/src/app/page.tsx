@@ -3,9 +3,9 @@
 
 import Link from "next/link";
 
-import { CaseLibrary } from "@/components/home/case-library";
-import { listCaseSummaries } from "@/lib/diagnose/cases";
-import { GRADE_WEIGHTS } from "@/lib/diagnose/grade";
+import { CaseLibrary } from "@/ui/home/case-library";
+import { listCaseSummaries } from "@/services/cases";
+import { GRADE_WEIGHTS } from "@/domain/diagnose/grade";
 
 const STEPS = [
   {
