@@ -13,6 +13,14 @@ export const DIAGNOSE_CASE_IDS = [
   "pain-after-a-big-meal",
   "watery-diarrhea",
   "tired-and-always-cold",
+  "chest-pressure-at-work",
+  "sharp-chest-pain",
+  "wheezing-and-tight-chest",
+  "breathless-with-more-sputum",
+  "one-sided-headache",
+  "headache-behind-the-eye",
+  "burning-upper-belly-pain",
+  "upper-belly-pain-and-vomiting",
 ] as const;
 export type DiagnoseCaseId = (typeof DIAGNOSE_CASE_IDS)[number];
 

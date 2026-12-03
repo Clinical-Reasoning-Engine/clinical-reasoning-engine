@@ -3,7 +3,7 @@
 // for the screens. Server-side only for anything that returns a full case.
 
 import { allDiagnoseCases, getDiagnoseCase } from "@/data-access/cases";
-import type { CaseOrigin, CaseSystem, DiagnoseCase, PatientChart } from "@/domain/diagnose/case-types";
+import type { CaseOrigin, CaseStation, CaseSystem, DiagnoseCase, PatientChart } from "@/domain/diagnose/case-types";
 import { DIAGNOSE_CASE_IDS } from "@/domain/diagnose/steps";
 
 export type { DiagnoseCase };
@@ -25,6 +25,7 @@ export type CaseSummary = {
   blurb: string;
   place: string;
   system: CaseSystem;
+  station: CaseStation;
   origin: CaseOrigin;
   patientLine: string;
 };
@@ -41,6 +42,7 @@ export function listCaseSummaries(): CaseSummary[] {
     blurb: c.blurb,
     place: c.place,
     system: c.system,
+    station: c.station,
     origin: c.origin,
     patientLine: patientLine(c),
   }));

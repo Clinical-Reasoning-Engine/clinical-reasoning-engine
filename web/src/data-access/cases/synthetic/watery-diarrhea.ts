@@ -244,6 +244,7 @@ export const wateryDiarrheaCase: DiagnoseCase = {
   title: "Four days of watery diarrhea",
   origin: "synthetic",
   system: "Infectious disease",
+  station: "Diarrhea",
   blurb: "A retired man in his 70s with diarrhea many times a day and cramps.",
   place: "Emergency department",
   about:

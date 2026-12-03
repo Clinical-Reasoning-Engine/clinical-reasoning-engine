@@ -245,6 +245,7 @@ export const vomitingAndThirstCase: DiagnoseCase = {
   title: "Vomiting and can't stop drinking",
   origin: "synthetic",
   system: "Endocrine",
+  station: "Vomiting & thirst",
   blurb: "A college freshman brought in by her roommate after a night of vomiting.",
   place: "Emergency department",
   about:

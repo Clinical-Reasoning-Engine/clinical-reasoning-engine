@@ -266,6 +266,7 @@ export const tiredAndAlwaysColdCase: DiagnoseCase = {
   title: "Tired, cold and gaining weight",
   origin: "synthetic",
   system: "Endocrine",
+  station: "Fatigue & low mood",
   blurb: "A teacher in her late 30s who has felt worn out for months. A clinic visit, not an emergency.",
   place: "Primary care clinic",
   about:

@@ -40,9 +40,12 @@ npm run dev        # http://localhost:3000
 3 ranked differentials and a plan, all on one page) → Results. The landing page (`/`) lists
 every case with filters by body system. The Manage-mode POC at `/case/sepsis` is separate.
 
-**Cases (6):** one based on a real record (`sepsis`, MIMIC-IV demo) and five **synthetic** cases
-written by the team (`web/src/data-access/cases/synthetic/`, see its README). Synthetic cases are labeled as such
-in the app. Case ids describe the complaint, never the diagnosis, because they appear in the URL.
+**Cases (14):** one based on a real record (`sepsis`, MIMIC-IV demo) and thirteen **synthetic** cases
+written by the team (`web/src/data-access/cases/synthetic/`, see its README). Each case belongs to an
+OSCE-style **station** (its presenting complaint: chest pain, shortness of breath & wheezing, headache,
+abdominal pain, …), and the landing page can open a random case from a station so the diagnosis isn't
+known in advance. Synthetic cases are labeled as such in the app. Case ids describe the complaint, never
+the diagnosis, because they appear in the URL.
 
 **Where things live** (under `web/src/`; the folders are layers, see [ARCHITECTURE.md](ARCHITECTURE.md)):
 

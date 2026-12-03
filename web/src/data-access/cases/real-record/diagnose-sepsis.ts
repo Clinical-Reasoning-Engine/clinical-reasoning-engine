@@ -319,6 +319,7 @@ export const sepsisDiagnoseCase: DiagnoseCase = {
   title: "Cough, fever and confusion",
   origin: "real-record",
   system: "Respiratory",
+  station: "Cough & fever",
   blurb: "An older woman brought in by her daughter after two days of cough and fever, now confused.",
   place: "Emergency department",
   about:

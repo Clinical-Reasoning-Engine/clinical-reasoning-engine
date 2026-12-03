@@ -267,6 +267,7 @@ export const painAfterABigMealCase: DiagnoseCase = {
   title: "Pain under the right ribs after dinner",
   origin: "synthetic",
   system: "Gastrointestinal",
+  station: "Abdominal pain",
   blurb: "A woman in her 40s with upper belly pain since dinner last night that won't let up.",
   place: "Emergency department",
   about:
