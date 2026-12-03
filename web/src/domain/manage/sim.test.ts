@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import caseJson from "@/data/cases/real-record/sepsis-case.json";
+import caseJson from "@/data-access/cases/real-record/sepsis-case.json";
 
 import { actionForHour, firstHour, pathKey, scoreDecisions, trajectory, type CaseData, type Vitals } from "./sim";
 

@@ -1,6 +1,6 @@
 // Service layer: save and list a student's graded attempts (browser side).
 
-import { listAttemptRecords, saveAttemptRecord } from "@/data/attempt-store";
+import { listAttemptRecords, saveAttemptRecord } from "@/data-access/attempt-store";
 import type { Attempt } from "@/domain/diagnose/attempt";
 import { buildAttemptRecord, type AttemptRecord } from "@/domain/diagnose/attempt-record";
 import type { GradeResult } from "@/domain/diagnose/grade";

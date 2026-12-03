@@ -2,7 +2,7 @@
 // see (never the answer key or the chart's deliberate gaps) and shapes data
 // for the screens. Server-side only for anything that returns a full case.
 
-import { allDiagnoseCases, getDiagnoseCase } from "@/data/cases";
+import { allDiagnoseCases, getDiagnoseCase } from "@/data-access/cases";
 import type { CaseOrigin, CaseSystem, DiagnoseCase, PatientChart } from "@/domain/diagnose/case-types";
 import { DIAGNOSE_CASE_IDS } from "@/domain/diagnose/steps";
 

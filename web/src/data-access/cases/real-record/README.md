@@ -24,7 +24,7 @@ To rebuild it: download the demo from PhysioNet, then
 ```bash
 cd engine
 pip install -r requirements.txt
-python build_case.py <path to mimic-iv-clinical-database-demo-2.2> ../web/src/data/cases/real-record/sepsis-case.json
+python build_case.py <path to mimic-iv-clinical-database-demo-2.2> ../web/src/data-access/cases/real-record/sepsis-case.json
 ```
 
 **Only the open-access demo is allowed here.** Credentialed MIMIC-IV data, or anything

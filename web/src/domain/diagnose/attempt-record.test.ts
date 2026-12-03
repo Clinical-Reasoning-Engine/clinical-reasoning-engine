@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sepsisDiagnoseCase as c } from "@/data/cases/real-record/diagnose-sepsis";
+import { sepsisDiagnoseCase as c } from "@/data-access/cases/real-record/diagnose-sepsis";
 
 import { emptyAttempt, type Attempt } from "./attempt";
 import { attemptRecordId, buildAttemptRecord, parseAttemptRecord } from "./attempt-record";

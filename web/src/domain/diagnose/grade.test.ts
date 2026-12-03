@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sepsisDiagnoseCase as c } from "@/data/cases/real-record/diagnose-sepsis";
+import { sepsisDiagnoseCase as c } from "@/data-access/cases/real-record/diagnose-sepsis";
 
 import { emptyAttempt, parseAttempt, type Attempt } from "./attempt";
 import { DIFFERENTIAL_POINTS, GRADE_WEIGHTS, gradeAttempt, matchDiagnosis } from "./grade";

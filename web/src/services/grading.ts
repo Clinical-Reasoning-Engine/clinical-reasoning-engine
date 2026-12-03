@@ -6,7 +6,7 @@
 // submission is refused. (A student could still fake a submission to see the
 // answer early; for a practice tool that's acceptable.)
 
-import { getDiagnoseCase } from "@/data/cases";
+import { getDiagnoseCase } from "@/data-access/cases";
 import { parseAttempt } from "@/domain/diagnose/attempt";
 import { gradeAttempt, type GradeResult } from "@/domain/diagnose/grade";
 import { inLayer } from "@/shared/layer-error";

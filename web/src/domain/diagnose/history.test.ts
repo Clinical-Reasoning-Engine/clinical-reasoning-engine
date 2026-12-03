@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sepsisDiagnoseCase } from "@/data/cases/real-record/diagnose-sepsis";
+import { sepsisDiagnoseCase } from "@/data-access/cases/real-record/diagnose-sepsis";
 
 import { askPatient, coverage, normalize, OFF_TOPIC_REPLIES, termMatches, trackerView } from "./history";
 

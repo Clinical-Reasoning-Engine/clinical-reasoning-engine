@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     projects: [
       { ...shared, test: { name: "domain", include: ["src/domain/**/*.test.ts"] } },
-      { ...shared, test: { name: "data", include: ["src/data/**/*.test.ts"] } },
+      { ...shared, test: { name: "data", include: ["src/data-access/**/*.test.ts"] } },
       { ...shared, test: { name: "services", include: ["src/services/**/*.test.ts", "src/shared/**/*.test.ts"] } },
       { ...shared, test: { name: "ui", include: ["src/ui/**/*.test.ts"] } },
     ],

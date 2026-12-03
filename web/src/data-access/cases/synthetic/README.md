@@ -11,7 +11,7 @@ These patients are **made up** by the team for teaching. They are not from any r
 ## Adding a case
 1. Copy one of the files here and rename it after the **complaint**, never the diagnosis (the id shows up in the URL).
 2. Fill in history items (key items count toward the score and need a `why`), tests (use `rows` for lab values), diagnoses with synonyms, the answer key and at least one chart gap.
-3. Register it in `src/domain/diagnose/steps.ts` (`DIAGNOSE_CASE_IDS`) and `src/data/cases/index.ts`.
-4. Add a few sample questions to `src/data/cases/all-cases.test.ts` and run `npm test`. The user tests (`npm run test:e2e`) play the new case automatically.
+3. Register it in `src/domain/diagnose/steps.ts` (`DIAGNOSE_CASE_IDS`) and `src/data-access/cases/index.ts`.
+4. Add a few sample questions to `src/data-access/cases/all-cases.test.ts` and run `npm test`. The user tests (`npm run test:e2e`) play the new case automatically.
 
 Educational simulation, not medical advice.

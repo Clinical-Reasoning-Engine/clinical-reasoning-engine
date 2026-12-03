@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import caseJson from "@/data/cases/real-record/sepsis-case.json";
+import caseJson from "@/data-access/cases/real-record/sepsis-case.json";
 
 import { chartForStudent, getCase as getDiagnoseCase } from "@/services/cases";
 import { DIAGNOSE_CASE_IDS } from "@/domain/diagnose/steps";

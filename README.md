@@ -24,7 +24,7 @@ engine/   Python trajectory-matching code
 
 Open `/case/sepsis` in the web app: one guided sepsis case whose vitals follow real ICU
 trajectories from the open-access MIMIC-IV demo, matched offline by the engine. The patient
-story and replies are written by the team. See `engine/README.md` and `web/src/data/cases/real-record/README.md`.
+story and replies are written by the team. See `engine/README.md` and `web/src/data-access/cases/real-record/README.md`.
 
 ## Running the web app
 
@@ -41,24 +41,24 @@ npm run dev        # http://localhost:3000
 every case with filters by body system. The Manage-mode POC at `/case/sepsis` is separate.
 
 **Cases (6):** one based on a real record (`sepsis`, MIMIC-IV demo) and five **synthetic** cases
-written by the team (`web/src/data/cases/synthetic/`, see its README). Synthetic cases are labeled as such
+written by the team (`web/src/data-access/cases/synthetic/`, see its README). Synthetic cases are labeled as such
 in the app. Case ids describe the complaint, never the diagnosis, because they appear in the URL.
 
 **Where things live** (under `web/src/`; the folders are layers, see [ARCHITECTURE.md](ARCHITECTURE.md)):
 
 | What | File |
 | --- | --- |
-| The real-record case: history answers, tests, chart, answer key | `data/cases/real-record/diagnose-sepsis.ts` |
-| The synthetic cases, and shared question keywords | `data/cases/synthetic/*.ts`, `data/cases/synthetic/terms.ts` |
-| Case list (add new cases here) | `domain/diagnose/steps.ts` (`DIAGNOSE_CASE_IDS`), `data/cases/index.ts` |
+| The real-record case: history answers, tests, chart, answer key | `data-access/cases/real-record/diagnose-sepsis.ts` |
+| The synthetic cases, and shared question keywords | `data-access/cases/synthetic/*.ts`, `data-access/cases/synthetic/terms.ts` |
+| Case list (add new cases here) | `domain/diagnose/steps.ts` (`DIAGNOSE_CASE_IDS`), `data-access/cases/index.ts` |
 | What pages may see of a case (never the answer key) | `services/cases.ts` |
-| Checks on every case (links, lab flags, sample questions) | `data/cases/all-cases.test.ts` |
+| Checks on every case (links, lab flags, sample questions) | `data-access/cases/all-cases.test.ts` |
 | Vitals display (green normal, red abnormal) | `domain/diagnose/vitals-display.ts`, `ui/vitals-tone.ts` |
 | The shape every case follows | `domain/diagnose/case-types.ts` |
 | The patient's replies (keyword matcher) | `domain/diagnose/history.ts` (`askPatient`) |
 | One attempt (questions, tests, submission) | `domain/diagnose/attempt.ts` |
 | Grading | `domain/diagnose/grade.ts` (`gradeAttempt`), called by `services/grading.ts` |
-| Saved attempts (Firestore) | `data/attempt-store.ts`, `services/attempts.ts`, `domain/diagnose/attempt-record.ts` |
+| Saved attempts (Firestore) | `data-access/attempt-store.ts`, `services/attempts.ts`, `domain/diagnose/attempt-record.ts` |
 | User tests (a browser plays every case) | `web/e2e/` |
 | Pages | `app/(diagnose-mode)/` |
 
@@ -131,4 +131,4 @@ npm run build
 - **Teammate reviews are optional but welcome**, and they still count toward participation. The PR author owns the code either way ("no MVP vibe coding"), and the AI-use line stays in every PR.
 - **If something bad reaches production:** use Vercel's Instant Rollback to put the last good deployment back, then open a PR that reverts the change (`git revert`).
 - Every PR gets a Vercel preview link. Merging to `main` deploys to production.
-- **Never commit patient data or secrets.** Credentialed MIMIC data is covered by a Data Use Agreement, and this repo is public. The only exception is the small open-access demo extract in `web/src/data/cases/real-record/` (ODbL). API keys go in Vercel environment variables.
+- **Never commit patient data or secrets.** Credentialed MIMIC data is covered by a Data Use Agreement, and this repo is public. The only exception is the small open-access demo extract in `web/src/data-access/cases/real-record/` (ODbL). API keys go in Vercel environment variables.

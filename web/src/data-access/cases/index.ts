@@ -2,12 +2,12 @@
 // the URL (/diagnose/<id>). Pages don't import this directly; they go through
 // services/cases.ts, which decides what is safe to show a student.
 
-import { sepsisDiagnoseCase } from "@/data/cases/real-record/diagnose-sepsis";
-import { painAfterABigMealCase } from "@/data/cases/synthetic/pain-after-a-big-meal";
-import { rightLowerBellyPainCase } from "@/data/cases/synthetic/right-lower-belly-pain";
-import { tiredAndAlwaysColdCase } from "@/data/cases/synthetic/tired-and-always-cold";
-import { vomitingAndThirstCase } from "@/data/cases/synthetic/vomiting-and-thirst";
-import { wateryDiarrheaCase } from "@/data/cases/synthetic/watery-diarrhea";
+import { sepsisDiagnoseCase } from "@/data-access/cases/real-record/diagnose-sepsis";
+import { painAfterABigMealCase } from "@/data-access/cases/synthetic/pain-after-a-big-meal";
+import { rightLowerBellyPainCase } from "@/data-access/cases/synthetic/right-lower-belly-pain";
+import { tiredAndAlwaysColdCase } from "@/data-access/cases/synthetic/tired-and-always-cold";
+import { vomitingAndThirstCase } from "@/data-access/cases/synthetic/vomiting-and-thirst";
+import { wateryDiarrheaCase } from "@/data-access/cases/synthetic/watery-diarrhea";
 
 import type { DiagnoseCase } from "@/domain/diagnose/case-types";
 import { DIAGNOSE_CASE_IDS, type DiagnoseCaseId } from "@/domain/diagnose/steps";
