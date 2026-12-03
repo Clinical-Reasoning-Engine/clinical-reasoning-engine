@@ -1,5 +1,5 @@
-// The shape of one Diagnose-mode case. Every case (sepsis now; pneumonia,
-// heart failure, ... later) is plain data in this shape, so the pages never
+// The shape of one Diagnose-mode case. Every case (the MIMIC-based sepsis case
+// and the synthetic cases) is plain data in this shape, so the pages never
 // need to know which condition they are showing.
 
 /**
@@ -7,12 +7,28 @@
  * information, so students (and graders) can tell real data from what the
  * team wrote to fill gaps in the record.
  */
-export type Source = "mimic-demo" | "team";
+export type Source = "mimic-demo" | "team" | "synthetic";
 
 export const SOURCE_LABELS: Record<Source, string> = {
   "mimic-demo": "Real record (MIMIC-IV demo)",
   team: "Written by the team",
+  synthetic: "Synthetic case (written by the team)",
 };
+
+/** Where a whole case comes from: a real de-identified stay, or written from scratch. */
+export type CaseOrigin = "real-record" | "synthetic";
+
+/** Body systems, used to group and filter cases on the landing page. */
+export type CaseSystem = "Respiratory" | "Cardiovascular" | "Gastrointestinal" | "Endocrine" | "Infectious disease" | "Reproductive";
+
+export const CASE_SYSTEMS: CaseSystem[] = [
+  "Gastrointestinal",
+  "Endocrine",
+  "Infectious disease",
+  "Respiratory",
+  "Cardiovascular",
+  "Reproductive",
+];
 
 export type VitalKey = "hr" | "map" | "rr" | "spo2" | "temp_f";
 
@@ -32,20 +48,26 @@ export type HistoryItem = {
    */
   terms: string[];
   answer: string;
-  speaker: "Patient" | "Daughter";
+  /** Who answers: "Patient", or a relative such as "Daughter" or "Mother". */
+  speaker: string;
   /** Key items count toward the history score, like an OSCE checklist. */
   key: boolean;
   /** Why it matters, shown in Feedback if the student missed it. */
   why?: string;
 };
 
+/** One line of a lab report. flag is set when the value is outside the range. */
+export type LabRow = { name: string; value: string; unit: string; range: string; flag?: "H" | "L" };
+
 /** A test the student can order. */
 export type TestItem = {
   id: string;
   label: string;
   detail: string;
-  /** What comes back, shown when the test is ordered. */
+  /** What comes back, shown when the test is ordered: a summary or an imaging/culture read. */
   result: string;
+  /** Lab values, shown as a lab report under the summary. Imaging and cultures leave this out. */
+  rows?: LabRow[];
   source: Source;
 };
 
@@ -99,15 +121,32 @@ export type PatientChart = {
 
 export type DiagnoseCase = {
   id: string;
-  /** Short title shown on the Patient page, e.g. "Cough, fever and confusion". */
+  /** Short title shown on the Patient page, e.g. "Cough, fever and confusion". Never the diagnosis. */
   title: string;
-  patient: { age: number; sex: "F" | "M"; source: Source };
+  origin: CaseOrigin;
+  system: CaseSystem;
+  /** One line for the case list, from the student's point of view. Never the diagnosis. */
+  blurb: string;
+  /** Where the student meets the patient, for the case list: "Emergency department", "Clinic". */
+  place: string;
+  /** "About this case" note on the Patient page: what is real and what was written. */
+  about: string;
+  /** First line in the history chat, before the student asks anything. */
+  chatIntro: string;
+  /** name is made up for every case (the real records are de-identified). */
+  patient: { name: string; age: number; sex: "F" | "M"; source: Source };
   /** What the patient (or family) says brought them in, in their own words. */
   chiefComplaint: { text: string; source: Source };
   /** Where and how the student meets the patient. */
   setting: { text: string; source: Source };
   /** First set of vitals the student sees. */
-  openingVitals: { values: Record<VitalKey, number>; note: string; source: Source };
+  openingVitals: {
+    values: Record<VitalKey, number>;
+    /** Systolic/diastolic when the case has them (the MIMIC extract only has MAP). */
+    bp?: { systolic: number; diastolic: number };
+    note: string;
+    source: Source;
+  };
   chart: PatientChart;
   history: HistoryItem[];
   tests: TestItem[];

@@ -12,5 +12,17 @@ export default async function DiagnoseWorkupPage({ params }: PageProps<"/diagnos
   const { caseId } = await params;
   const c = getDiagnoseCase(caseId);
   if (!c) notFound();
-  return <Workup caseId={caseId} title={c.title} history={c.history} tests={c.tests} diagnoses={c.diagnoses} />;
+  return (
+    <Workup
+      caseId={caseId}
+      title={c.title}
+      patientName={c.patient.name}
+      chatIntro={c.chatIntro}
+      vitals={c.openingVitals.values}
+      bp={c.openingVitals.bp}
+      history={c.history}
+      tests={c.tests}
+      diagnoses={c.diagnoses}
+    />
+  );
 }

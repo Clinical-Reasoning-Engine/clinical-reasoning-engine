@@ -21,10 +21,10 @@ describe("safeNextPath", () => {
   });
 
   it("falls back for missing, external or protocol-relative targets", () => {
-    expect(safeNextPath(null)).toBe("/diagnose/sepsis");
-    expect(safeNextPath("https://evil.example")).toBe("/diagnose/sepsis");
-    expect(safeNextPath("//evil.example")).toBe("/diagnose/sepsis");
-    expect(safeNextPath("/\\evil.example")).toBe("/diagnose/sepsis");
+    expect(safeNextPath(null)).toBe("/#cases");
+    expect(safeNextPath("https://evil.example")).toBe("/#cases");
+    expect(safeNextPath("//evil.example")).toBe("/#cases");
+    expect(safeNextPath("/\\evil.example")).toBe("/#cases");
   });
 });
 

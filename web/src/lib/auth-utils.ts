@@ -28,7 +28,7 @@ export function readFirebaseConfig(env: FirebaseEnv): FirebaseWebConfig | null {
  * allowed ("/diagnose/sepsis"), so a crafted ?next=https://evil.example link
  * can't bounce people to another site (an "open redirect").
  */
-export function safeNextPath(next: string | null | undefined, fallback = "/diagnose/sepsis"): string {
+export function safeNextPath(next: string | null | undefined, fallback = "/#cases"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
   return next;
 }

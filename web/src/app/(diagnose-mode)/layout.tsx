@@ -9,7 +9,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 export default function DiagnoseModeLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <div className="flex min-h-full flex-1 flex-col bg-zinc-950">{children}</div>
+      <div className="flex min-h-full flex-1 flex-col">{children}</div>
     </AuthProvider>
   );
 }

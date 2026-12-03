@@ -1,36 +1,48 @@
 "use client";
 
-// The Work-up step: three tabs (History, Tests, Submit) over one shared attempt.
+// The Work-up step, all on one page: the history chat and your history notes
+// on the left; vitals and test orders on the right, pinned while you scroll;
+// the diagnosis and plan form underneath. Nothing hides behind tabs, so the
+// vitals and the order panel stay in view while you take the history.
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import { useAttempt } from "@/components/diagnose/attempt-provider";
 import { DifferentialForm } from "@/components/diagnose/differential-form";
 import { HistoryChat } from "@/components/diagnose/history-chat";
 import { HistoryTracker } from "@/components/diagnose/history-tracker";
 import { TestOrderPanel } from "@/components/diagnose/test-order-panel";
-import type { DiagnosisOption, HistoryItem, TestItem } from "@/lib/diagnose/case-types";
+import { VitalsPanel } from "@/components/diagnose/vitals-panel";
+import type { DiagnosisOption, HistoryItem, TestItem, VitalKey } from "@/lib/diagnose/case-types";
 import { stepHref } from "@/lib/diagnose/steps";
 
-type Tab = "history" | "tests" | "submit";
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 export function Workup({
   caseId,
   title,
+  patientName,
+  chatIntro,
+  vitals,
+  bp,
   history,
   tests,
   diagnoses,
 }: {
   caseId: string;
   title: string;
+  patientName: string;
+  chatIntro: string;
+  vitals: Record<VitalKey, number>;
+  bp?: { systolic: number; diastolic: number };
   history: HistoryItem[];
   tests: TestItem[];
   diagnoses: DiagnosisOption[];
 }) {
   const { attempt, reset } = useAttempt();
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("history");
 
   // Start over = a fresh attempt from the beginning of the case (the Patient page).
   function startOver() {
@@ -39,59 +51,61 @@ export function Workup({
     router.push(stepHref(caseId, "intro"));
   }
   const locked = attempt.submission !== null;
-
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "history", label: "History" },
-    { id: "tests", label: attempt.testsOrdered.length ? `Tests (${attempt.testsOrdered.length})` : "Tests" },
-    { id: "submit", label: "Diagnosis & plan" },
-  ];
+  const started = attempt.asked.length > 0 || attempt.testsOrdered.length > 0 || locked;
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="sr-only">Work-up: {title}</h1>
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Work-up steps" className="flex gap-1 rounded-xl bg-zinc-900 p-1">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={
-                "rounded-lg px-4 py-1.5 text-sm " +
-                (tab === t.id ? "bg-zinc-800 font-semibold text-zinc-50" : "text-zinc-400 hover:text-zinc-200")
-              }
-            >
-              {t.label}
-            </button>
-          ))}
+        <div>
+          <h1 className="text-lg font-semibold text-slate-900">Work-up</h1>
+          <p className="sr-only">{title}</p>
+          <p className="text-sm text-slate-600">
+            1. Take a history &nbsp;·&nbsp; 2. Order tests &nbsp;·&nbsp; 3. Give your diagnosis and plan below
+          </p>
         </div>
-        {(attempt.asked.length > 0 || attempt.testsOrdered.length > 0 || locked) && (
+        <div className="flex items-center gap-2">
+          {started && (
+            <button
+              onClick={startOver}
+              className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:border-slate-400"
+            >
+              Start over
+            </button>
+          )}
           <button
-            onClick={startOver}
-            className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 hover:border-zinc-400"
+            onClick={() => scrollToId("diagnosis-and-plan")}
+            className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
           >
-            Start over
+            {locked ? "See your answers ↓" : "Ready? Diagnosis & plan ↓"}
           </button>
-        )}
+        </div>
       </div>
 
       {locked && (
-        <p className="rounded-xl border border-teal-800 bg-teal-950/50 p-3 text-sm text-teal-200">
+        <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
           You&apos;ve submitted this case. The work-up is read-only now.
         </p>
       )}
 
-      {tab === "history" && (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <HistoryChat history={history} locked={locked} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-5">
+          <HistoryChat history={history} locked={locked} patientName={patientName} intro={chatIntro} />
           <HistoryTracker history={history} />
         </div>
-      )}
-      {tab === "tests" && <TestOrderPanel tests={tests} locked={locked} />}
-      {tab === "submit" && (
-        <DifferentialForm caseId={caseId} diagnoses={diagnoses} tests={tests} onGoToTests={() => setTab("tests")} />
-      )}
+        {/* Pinned under the header on large screens, with its own scroll, so vitals and orders never leave view. */}
+        <aside className="flex flex-col gap-5 lg:sticky lg:top-44 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto lg:pb-1">
+          <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-900">Vitals</h2>
+            <VitalsPanel values={vitals} bp={bp} compact />
+          </section>
+          <TestOrderPanel tests={tests} locked={locked} />
+        </aside>
+      </div>
+
+      <section id="diagnosis-and-plan" className="scroll-mt-48 flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">Diagnosis &amp; plan</h2>
+        <DifferentialForm caseId={caseId} diagnoses={diagnoses} tests={tests} onGoToTests={() => scrollToId("orders")} />
+      </section>
     </div>
   );
 }
