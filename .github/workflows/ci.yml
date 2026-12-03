@@ -1,14 +1,14 @@
-# CI for the clinical reasoning engine: one check per layer, user tests, an AI
-# review, and one gate that sums them up. See ARCHITECTURE.md for the layers.
+# CI for the clinical reasoning engine: one check per layer, user tests, and
+# one gate that sums them up. See ARCHITECTURE.md for the layers.
 #
 #   Layer boundaries · Types · Domain (business rules) · Data (cases and storage)
-#   · Services (use cases) · UI build · User tests (E2E) · AI review · engine-checks
+#   · Services (use cases) · UI build · User tests (E2E) · engine-checks
 #                                  │
 #                                  ▼
 #                            web-checks  ← the ONE check branch protection requires
 #
-# `web-checks` passes only when every job above passed (or was skipped on
-# purpose, like the AI review on a push to main). Because branch protection only
+# `web-checks` passes only when every job above passed. A teammate still has to
+# approve the PR before it can merge (branch protection). Because branch protection only
 # needs this one name, jobs can be added or renamed here without touching
 # GitHub settings, and a PR can never get stuck waiting for a check that no
 # longer exists.
@@ -144,25 +144,13 @@ jobs:
       - run: ruff format --check .
       - run: pytest
 
-  ai-review:
-    name: AI review
-    # Pull requests only, and not drafts (a draft gets reviewed when it's marked ready).
-    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-    uses: ./.github/workflows/ai-review.yml
-    secrets: inherit
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: write
-      id-token: write
-
   gate:
     name: web-checks
     if: always()
-    needs: [boundaries, types, domain, data, services, ui, e2e, engine, ai-review]
+    needs: [boundaries, types, domain, data, services, ui, e2e, engine]
     runs-on: ubuntu-latest
     steps:
-      - name: Every check passed (or was skipped on purpose)
+      - name: Every check passed
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |

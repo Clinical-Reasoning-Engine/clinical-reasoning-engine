@@ -125,10 +125,8 @@ npm run build
 ## How we work
 
 - `main` is protected. All changes go through a pull request; nobody pushes to `main` directly.
-- **Merging is automatic.** When a PR is ready (not a draft), it merges itself as soon as the `web-checks` gate is green. The gate needs every check to pass: layer boundaries, types, unit tests for each layer (domain, data, services), the UI build, the user tests (a browser plays every case) and the AI review. See ARCHITECTURE.md for which check covers which layer.
-- **To stop a PR from merging:** keep it a draft, or add the `no-auto-merge` label.
-- **The AI review** (`.github/ai-review-rules.md`) blocks only serious problems: bugs, security or data-rule issues, broken layer rules, weakened checks. Everything else is a suggestion in a PR comment. If it can't run, it doesn't block.
-- **Teammate reviews are optional but welcome**, and they still count toward participation. The PR author owns the code either way ("no MVP vibe coding"), and the AI-use line stays in every PR.
+- **A PR can merge only when the `web-checks` gate is green and one teammate approves.** The gate needs every check to pass: layer boundaries, types, unit tests for each layer (domain, data, services), the UI build, the user tests (a browser plays every case) and the engine checks. When a check is red, its name tells you which layer broke; see ARCHITECTURE.md.
+- **Reviewing means reading the change**, not just clicking approve: you should be able to explain what it does ("no MVP vibe coding"). Reviews count toward participation, and the AI-use line stays in every PR.
 - **If something bad reaches production:** use Vercel's Instant Rollback to put the last good deployment back, then open a PR that reverts the change (`git revert`).
 - Every PR gets a Vercel preview link. Merging to `main` deploys to production.
 - **Never commit patient data or secrets.** Credentialed MIMIC data is covered by a Data Use Agreement, and this repo is public. The only exception is the small open-access demo extract in `web/src/data-access/cases/real-record/` (ODbL). API keys go in Vercel environment variables.

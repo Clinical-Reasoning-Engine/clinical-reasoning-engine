@@ -46,7 +46,6 @@ These rules are **enforced**: `npm run lint` fails on a wrong-way import, with a
 | `UI build` | UI | the Next.js build (`npm run build`) |
 | `User tests (E2E)` | whole app | a robot browser playing cases (`web/e2e/`). The report artifact has screenshots and a trace of the failing step. |
 | `Engine (Python)` | Manage-mode engine | `engine/` |
-| `AI review` | any | read the review comment on the PR; it names the file and the issue |
 
 **At runtime**, errors from the service and data layers are `LayerError`s (`src/shared/layer-error.ts`). They log one line that starts with the layer where the problem began and lists the steps it passed through:
 
