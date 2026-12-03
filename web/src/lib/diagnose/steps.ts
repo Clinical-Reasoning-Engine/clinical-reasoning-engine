@@ -1,8 +1,19 @@
 // The Diagnose-mode cases and the pages a student goes through for each one.
 // Pure data and helpers, tested in steps.test.ts.
 
-/** Cases that have a Diagnose-mode flow. New cases (pneumonia, ...) get added here. */
-export const DIAGNOSE_CASE_IDS = ["sepsis"] as const;
+/**
+ * Cases that have a Diagnose-mode flow, in the order the case list shows them.
+ * New cases get added here and in cases.ts. Ids describe the complaint, never
+ * the diagnosis, because they show up in the URL.
+ */
+export const DIAGNOSE_CASE_IDS = [
+  "sepsis",
+  "right-lower-belly-pain",
+  "vomiting-and-thirst",
+  "pain-after-a-big-meal",
+  "watery-diarrhea",
+  "tired-and-always-cold",
+] as const;
 export type DiagnoseCaseId = (typeof DIAGNOSE_CASE_IDS)[number];
 
 export const DIAGNOSE_STEPS = [

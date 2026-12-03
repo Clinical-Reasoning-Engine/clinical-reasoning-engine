@@ -53,8 +53,8 @@ export function AttemptsList() {
     return (
       <Note>
         No attempts yet. Finish a case and your score will show up here.{" "}
-        <Link href={stepHref("sepsis", "intro")} className="text-teal-300 underline">
-          Start the sepsis case
+        <Link href="/#cases" className="text-blue-700 underline">
+          Pick a case
         </Link>
       </Note>
     );
@@ -63,18 +63,18 @@ export function AttemptsList() {
   return (
     <ol className="flex flex-col gap-3">
       {loaded.records.map((r) => (
-        <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:flex-row sm:items-center">
+        <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="flex items-baseline gap-1 sm:w-24">
-            <span className="text-3xl font-semibold tabular-nums text-zinc-50">{r.total}</span>
-            <span className="text-sm text-zinc-500">/ {r.max}</span>
+            <span className="text-3xl font-semibold tabular-nums text-slate-900">{r.total}</span>
+            <span className="text-sm text-slate-500">/ {r.max}</span>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="font-medium text-zinc-100">{r.caseTitle}</span>
-            <span className="text-sm text-zinc-400">
+            <span className="font-medium text-slate-900">{r.caseTitle}</span>
+            <span className="text-sm text-slate-600">
               {formatDate(r.submittedAt)} · Your #1: {r.firstDiagnosis.entered}
               {FIRST_VERDICT[r.firstDiagnosis.verdict] ? ` (${FIRST_VERDICT[r.firstDiagnosis.verdict]})` : ""}
             </span>
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-slate-500">
               {r.sections.map((s) => `${s.label} ${s.score}/${s.max}`).join(" · ")}
               {r.usedPracticeMode ? " · Practice mode" : ""}
             </span>
@@ -82,7 +82,7 @@ export function AttemptsList() {
           <Link
             href={stepHref(r.caseId, "intro")}
             onClick={() => clearSavedAttempt(r.caseId)}
-            className="self-start whitespace-nowrap rounded-xl border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:border-zinc-400 sm:self-center"
+            className="self-start whitespace-nowrap rounded-xl border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:border-slate-400 sm:self-center"
           >
             Try again
           </Link>
@@ -98,5 +98,5 @@ function formatDate(iso: string): string {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 text-zinc-300">{children}</p>;
+  return <p className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-700">{children}</p>;
 }

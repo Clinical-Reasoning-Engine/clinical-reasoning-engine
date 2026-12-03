@@ -97,7 +97,7 @@ export function ResultsView({ caseId, caseTitle }: { caseId: string; caseTitle: 
     return (
       <Status>
         You haven&apos;t submitted this case yet.{" "}
-        <Link href={stepHref(caseId, "workup")} className="text-teal-300 underline">
+        <Link href={stepHref(caseId, "workup")} className="text-blue-700 underline">
           Go to the work-up
         </Link>
       </Status>
@@ -111,7 +111,7 @@ export function ResultsView({ caseId, caseTitle }: { caseId: string; caseTitle: 
 
 function Status({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 text-zinc-300">
+    <p role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-700">
       {children}
     </p>
   );
@@ -139,24 +139,24 @@ function Results({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="grid items-center gap-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <section className="grid items-center gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)_auto]">
         <div className="flex items-baseline gap-1">
-          <span className="text-5xl font-semibold tabular-nums text-zinc-50">{result.total}</span>
-          <span className="text-lg text-zinc-500">/ {result.max}</span>
+          <span className="text-5xl font-semibold tabular-nums text-slate-900">{result.total}</span>
+          <span className="text-lg text-slate-500">/ {result.max}</span>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="text-lg font-semibold text-zinc-100">{headline}</h1>
+          <h1 className="text-lg font-semibold text-slate-900">{headline}</h1>
           <dl className="grid gap-2 sm:grid-cols-3">
             {result.sections.map((s) => (
               <div key={s.id} className="flex flex-col gap-1">
-                <dt className="flex justify-between text-sm text-zinc-400">
+                <dt className="flex justify-between text-sm text-slate-600">
                   <span>{s.label}</span>
-                  <span className="tabular-nums text-zinc-200">
+                  <span className="tabular-nums text-slate-800">
                     {s.score}/{s.max}
                   </span>
                 </dt>
-                <dd className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
-                  <div className="h-full rounded-full bg-teal-400" style={{ width: `${(s.score / s.max) * 100}%` }} />
+                <dd className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-blue-600" style={{ width: `${(s.score / s.max) * 100}%` }} />
                 </dd>
               </div>
             ))}
@@ -165,13 +165,13 @@ function Results({
         <div className="flex flex-wrap gap-2 md:flex-col">
           <button
             onClick={onTryAgain}
-            className="whitespace-nowrap rounded-xl bg-teal-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-teal-400"
+            className="whitespace-nowrap rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
           >
             Try this case again
           </button>
           <Link
             href={stepHref(caseId, "workup")}
-            className="whitespace-nowrap rounded-xl border border-zinc-700 px-4 py-2 text-center text-sm text-zinc-300 hover:border-zinc-400"
+            className="whitespace-nowrap rounded-xl border border-slate-300 px-4 py-2 text-center text-sm text-slate-700 hover:border-slate-400"
           >
             Review your work-up
           </Link>
@@ -181,15 +181,15 @@ function Results({
       <SaveNote status={saveStatus} />
 
       {result.usedPracticeMode && (
-        <p className="rounded-xl border border-amber-800/70 bg-amber-950/40 p-3 text-sm text-amber-200">
+        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           You used practice mode, so the history checklist was visible. Try the case again without it to test yourself.
         </p>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card title="Diagnosis">
-          <p className="text-zinc-300">
-            The diagnosis: <span className="font-semibold text-zinc-50">{differentials.answer.label}</span>
+          <p className="text-slate-700">
+            The diagnosis: <span className="font-semibold text-slate-900">{differentials.answer.label}</span>
           </p>
           <SourceNote source={differentials.answer.source} />
           <ol className="flex flex-col gap-3">
@@ -197,46 +197,46 @@ function Results({
               <li key={s.rank} className="flex gap-3">
                 <Mark good={GOOD.includes(s.verdict)} partial={s.verdict === "partial"} />
                 <div className="flex min-w-0 flex-col">
-                  <span className="text-zinc-100">
+                  <span className="text-slate-900">
                     #{s.rank} {s.entered}
                   </span>
                   {s.matchedLabel && s.matchedLabel.toLowerCase() !== s.entered.toLowerCase() && (
-                    <span className="text-xs text-zinc-500">Read as: {s.matchedLabel}</span>
+                    <span className="text-xs text-slate-500">Read as: {s.matchedLabel}</span>
                   )}
-                  <span className="text-sm text-zinc-400">{VERDICT_TEXT[s.verdict]}</span>
+                  <span className="text-sm text-slate-600">{VERDICT_TEXT[s.verdict]}</span>
                 </div>
-                <span className="ml-auto shrink-0 text-sm tabular-nums text-zinc-400">+{s.points}</span>
+                <span className="ml-auto shrink-0 text-sm tabular-nums text-slate-600">+{s.points}</span>
               </li>
             ))}
           </ol>
-          <div className="flex flex-col gap-2 border-t border-zinc-800 pt-3">
-            <h3 className="flex justify-between text-sm font-medium text-zinc-200">
-              Findings that support it <span className="tabular-nums text-zinc-400">+{differentials.findings.points}</span>
+          <div className="flex flex-col gap-2 border-t border-slate-200 pt-3">
+            <h3 className="flex justify-between text-sm font-medium text-slate-800">
+              Findings that support it <span className="tabular-nums text-slate-600">+{differentials.findings.points}</span>
             </h3>
             {differentials.findings.mentioned.length > 0 && (
-              <p className="text-sm text-zinc-300">You named: {differentials.findings.mentioned.join(", ")}.</p>
+              <p className="text-sm text-slate-700">You named: {differentials.findings.mentioned.join(", ")}.</p>
             )}
             {differentials.findings.notMentioned.length > 0 && (
-              <p className="text-sm text-zinc-400">Also supports it: {differentials.findings.notMentioned.join(", ")}.</p>
+              <p className="text-sm text-slate-600">Also supports it: {differentials.findings.notMentioned.join(", ")}.</p>
             )}
           </div>
         </Card>
 
         <Card title={`History (${history.covered.length} of ${history.covered.length + history.missed.length} key topics)`}>
           {history.missed.length === 0 ? (
-            <p className="text-zinc-300">You covered every key topic.</p>
+            <p className="text-slate-700">You covered every key topic.</p>
           ) : (
             <>
-              <p className="text-sm text-zinc-400">What you didn&apos;t ask about, and why it matters:</p>
+              <p className="text-sm text-slate-600">What you didn&apos;t ask about, and why it matters:</p>
               <ul className="flex flex-col gap-3">
                 {history.missed.map((m) => (
                   <li key={m.id} className="flex gap-3">
                     <Mark good={false} />
                     <div className="flex flex-col">
-                      <span className="text-zinc-100">
-                        {m.label} <span className="text-xs text-zinc-500">{m.category}</span>
+                      <span className="text-slate-900">
+                        {m.label} <span className="text-xs text-slate-500">{m.category}</span>
                       </span>
-                      <span className="text-sm text-zinc-400">{m.why}</span>
+                      <span className="text-sm text-slate-600">{m.why}</span>
                     </div>
                   </li>
                 ))}
@@ -244,7 +244,7 @@ function Results({
             </>
           )}
           {history.covered.length > 0 && (
-            <p className="border-t border-zinc-800 pt-3 text-sm text-zinc-400">
+            <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
               Covered: {history.covered.map((h) => h.label).join(", ")}.
             </p>
           )}
@@ -257,11 +257,11 @@ function Results({
                 <li key={t.testId} className="flex gap-3">
                   <Mark good={t.done} />
                   <div className="flex flex-col">
-                    <span className="text-zinc-100">
+                    <span className="text-slate-900">
                       {t.label}
-                      {!t.done && <span className="text-sm text-zinc-500"> (not ordered)</span>}
+                      {!t.done && <span className="text-sm text-slate-500"> (not ordered)</span>}
                     </span>
-                    <span className="text-sm text-zinc-400">{t.why}</span>
+                    <span className="text-sm text-slate-600">{t.why}</span>
                     <SourceNote source={t.source} />
                   </div>
                 </li>
@@ -269,16 +269,16 @@ function Results({
             )}
           </ul>
           {plan.extra.length > 0 && (
-            <p className="border-t border-zinc-800 pt-3 text-sm text-zinc-400">
+            <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
               You also ordered {plan.extra.map((t) => t.label).join(", ")}. Extra tests don&apos;t cost points here, but
               in practice each one adds cost, time and the chance of a misleading result.
             </p>
           )}
-          {plan.note && <p className="text-sm text-zinc-400">Your plan note: {plan.note}</p>}
+          {plan.note && <p className="text-sm text-slate-600">Your plan note: {plan.note}</p>}
         </Card>
 
         <Card title="Chart checks">
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-slate-600">
             The chart was wrong in {chartChecks.length === 1 ? "one place" : `${chartChecks.length} places`}. Asking
             the patient is how you catch it.
           </p>
@@ -287,8 +287,8 @@ function Results({
               <li key={g.label} className="flex gap-3">
                 <Mark good={g.caught} />
                 <div className="flex flex-col">
-                  <span className="text-zinc-100">{g.label}</span>
-                  <span className="text-sm text-zinc-400">
+                  <span className="text-slate-900">{g.label}</span>
+                  <span className="text-sm text-slate-600">
                     {g.caught ? "You caught this by asking. " : "Missed. "}
                     {g.why}
                   </span>
@@ -300,7 +300,7 @@ function Results({
       </div>
 
       <Card title="Key teaching points">
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-zinc-300 marker:text-teal-500">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-slate-700 marker:text-blue-600">
           {result.teachingPoints.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -316,7 +316,7 @@ function SaveNote({ status }: { status: SaveStatus }) {
     saved: (
       <>
         Saved to{" "}
-        <Link href="/attempts" className="text-teal-300 underline">
+        <Link href="/attempts" className="text-blue-700 underline">
           My attempts
         </Link>
         .
@@ -326,7 +326,7 @@ function SaveNote({ status }: { status: SaveStatus }) {
     guest: "Guest mode: this attempt isn't saved. Sign in with Google to keep a history of your attempts.",
   };
   return (
-    <p role="status" className="-mt-3 text-sm text-zinc-500">
+    <p role="status" className="-mt-3 text-sm text-slate-500">
       {text[status]}
     </p>
   );
@@ -334,8 +334,8 @@ function SaveNote({ status }: { status: SaveStatus }) {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
-      <h2 className="font-semibold text-zinc-100">{title}</h2>
+    <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="font-semibold text-slate-900">{title}</h2>
       {children}
     </section>
   );
@@ -344,10 +344,10 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 /** A check, half-circle or cross in a circle; the text beside it says the same in words. */
 function Mark({ good, partial = false }: { good: boolean; partial?: boolean }) {
   const [symbol, style] = good
-    ? ["✓", "border-teal-500 text-teal-300"]
+    ? ["✓", "border-emerald-500 bg-emerald-50 text-emerald-700"]
     : partial
-      ? ["½", "border-amber-500 text-amber-300"]
-      : ["✕", "border-zinc-600 text-zinc-500"];
+      ? ["½", "border-amber-500 bg-amber-50 text-amber-700"]
+      : ["✕", "border-red-300 bg-red-50 text-red-600"];
   return (
     <span
       aria-hidden
@@ -359,5 +359,5 @@ function Mark({ good, partial = false }: { good: boolean; partial?: boolean }) {
 }
 
 function SourceNote({ source }: { source: Source }) {
-  return <span className="text-xs text-zinc-500">Source: {SOURCE_LABELS[source]}</span>;
+  return <span className="text-xs text-slate-500">Source: {SOURCE_LABELS[source]}</span>;
 }

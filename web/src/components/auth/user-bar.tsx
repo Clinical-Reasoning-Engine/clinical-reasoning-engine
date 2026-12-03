@@ -11,9 +11,9 @@ export function UserBar() {
   if (!student) return null;
 
   return (
-    <div className="flex items-center gap-3 text-sm text-zinc-400">
+    <div className="flex items-center gap-3 text-sm text-slate-600">
       {student.mode === "google" && (
-        <Link href="/attempts" className="whitespace-nowrap hover:text-zinc-200">
+        <Link href="/attempts" className="whitespace-nowrap hover:text-slate-900">
           My attempts
         </Link>
       )}
@@ -23,7 +23,7 @@ export function UserBar() {
           await signOut();
           router.push("/login");
         }}
-        className="whitespace-nowrap rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-200 hover:border-zinc-400"
+        className="whitespace-nowrap rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-800 hover:border-slate-400"
       >
         Sign out
       </button>

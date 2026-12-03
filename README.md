@@ -36,14 +36,23 @@ npm run dev        # http://localhost:3000
 
 ### Diagnose mode
 
-`/diagnose/sepsis` is the Diagnose-mode flow: Login → Patient → Work-up (history, tests,
-3 ranked differentials and a plan) → Results. The Manage-mode POC at `/case/sepsis` is separate.
+`/diagnose/<case>` is the Diagnose-mode flow: Login → Patient → Work-up (history, tests,
+3 ranked differentials and a plan, all on one page) → Results. The landing page (`/`) lists
+every case with filters by body system. The Manage-mode POC at `/case/sepsis` is separate.
+
+**Cases (6):** one based on a real record (`sepsis`, MIMIC-IV demo) and five **synthetic** cases
+written by the team (`web/src/synthetic-cases/`, see its README). Synthetic cases are labeled as such
+in the app. Case ids describe the complaint, never the diagnosis, because they appear in the URL.
 
 **Where things live** (all under `web/src/`):
 
 | What | File |
 | --- | --- |
-| The case: history answers, tests, chart, answer key | `demo-case/diagnose-sepsis.ts` |
+| The real-record case: history answers, tests, chart, answer key | `demo-case/diagnose-sepsis.ts` |
+| The synthetic cases, and shared question keywords | `synthetic-cases/*.ts`, `synthetic-cases/terms.ts` |
+| Case list (add new cases here) | `lib/diagnose/steps.ts` (`DIAGNOSE_CASE_IDS`), `lib/diagnose/cases.ts` |
+| Checks on every case (links, lab flags, sample questions) | `lib/diagnose/all-cases.test.ts` |
+| Vitals display (green normal, red abnormal) | `lib/diagnose/vitals-display.ts` |
 | The shape every case follows | `lib/diagnose/case-types.ts` |
 | The patient's replies (keyword matcher) | `lib/diagnose/history.ts` (`askPatient`) |
 | One attempt (questions, tests, submission) | `lib/diagnose/attempt.ts` |

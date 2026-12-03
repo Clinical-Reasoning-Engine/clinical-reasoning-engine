@@ -14,16 +14,16 @@ export default function MyAttemptsPage() {
   return (
     <>
       <RequireAuth>
-        <header className="border-b border-zinc-800">
+        <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <Link href="/" className="truncate text-sm font-semibold text-zinc-200 hover:text-white">
+            <Link href="/" className="truncate text-sm font-semibold text-slate-800 hover:text-slate-900">
               Clinical Reasoning Engine
             </Link>
             <UserBar />
           </div>
         </header>
         <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6">
-          <h1 className="text-2xl font-semibold text-zinc-50">My attempts</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">My attempts</h1>
           <AttemptsList />
         </main>
       </RequireAuth>

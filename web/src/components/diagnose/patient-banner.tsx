@@ -1,43 +1,69 @@
 // The strip pinned to the top of every case step, like the patient banner in
-// a hospital record: who the patient is, why they're here, and their vitals,
-// so the student never has to scroll back to check them.
+// a hospital record: who the patient is, why they're here, the chart button
+// right beside their name, and their vitals, so the student never has to
+// scroll back to check them. Vitals are green when normal, red when not.
 
 import type { VitalKey } from "@/lib/diagnose/case-types";
-import { VITAL_DISPLAY, formatVital, vitalStatus } from "@/lib/diagnose/vitals-display";
+import { toneFor, vitalReadings } from "@/lib/diagnose/vitals-display";
+
+import { ChartDialog, type VisibleChart } from "./chart-dialog";
+
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0]!.toUpperCase())
+    .slice(0, 2)
+    .join("");
+}
 
 export function PatientBanner({
+  name,
   patientLine,
   title,
   vitals,
+  bp,
+  chart,
 }: {
+  name: string;
   patientLine: string;
   title: string;
   vitals: Record<VitalKey, number>;
+  bp?: { systolic: number; diastolic: number };
+  chart: VisibleChart;
 }) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
-      <div className="min-w-0">
-        <p className="font-semibold text-zinc-50">{patientLine}</p>
-        <p className="text-sm text-zinc-400">{title}</p>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-blue-800 ring-1 ring-blue-200"
+        >
+          {initials(name)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-slate-900">
+            {name} <span className="font-normal text-slate-500">· {patientLine}</span>
+          </p>
+          <p className="truncate text-sm text-slate-600">{title}</p>
+        </div>
+        {/* The chart goes to the browser without its deliberate gaps (answer key). */}
+        <ChartDialog chart={chart} patientLine={`${name} · ${patientLine}`} />
       </div>
-      <ul className="flex flex-wrap gap-1.5" aria-label="Opening vitals">
-        {VITAL_DISPLAY.map((v) => {
-          const value = vitals[v.key];
-          const status = vitalStatus(v, value);
+      <ul className="flex flex-wrap gap-1.5" aria-label="Vitals">
+        {vitalReadings(vitals, bp).map((v) => {
+          const tone = toneFor(v.status);
           return (
             <li
               key={v.key}
-              title={`${v.label}: ${formatVital(v.key, value)} ${v.unit} (normal ${v.normal[0]}–${v.normal[1]})`}
-              className={
-                "flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-sm " +
-                (status === "normal" ? "border-zinc-800 text-zinc-200" : "border-orange-900/70 bg-orange-950/30 text-orange-200")
-              }
+              title={`${v.label}: ${v.value} ${v.unit} (normal ${v.normal})`}
+              className={`flex items-baseline gap-1 rounded-lg border px-2.5 py-1 text-sm ${tone.box}`}
             >
-              <span className="text-xs text-zinc-500">{v.short}</span>
-              <span className="font-semibold tabular-nums">{formatVital(v.key, value)}</span>
-              {status !== "normal" && (
-                <span className="text-orange-400" aria-label={status}>
-                  {status === "high" ? "↑" : "↓"}
+              <span className="text-xs font-medium text-slate-600">{v.short}</span>
+              <span className={`font-semibold tabular-nums ${tone.value}`}>{v.value}</span>
+              {v.status !== "normal" && (
+                <span className={`text-xs font-bold ${tone.flag}`} aria-label={v.status}>
+                  {v.status === "high" ? "↑" : "↓"}
                 </span>
               )}
             </li>

@@ -1,27 +1,33 @@
-// Vital signs with LOW / HIGH flags against adult normal ranges.
+// Vital signs as cards: green when normal, red with LOW / HIGH when not.
+// compact = the smaller version for the Work-up sidebar.
 
 import type { VitalKey } from "@/lib/diagnose/case-types";
-import { VITAL_DISPLAY, formatVital, vitalStatus } from "@/lib/diagnose/vitals-display";
+import { toneFor, vitalReadings } from "@/lib/diagnose/vitals-display";
 
-export function VitalsPanel({ values }: { values: Record<VitalKey, number> }) {
+export function VitalsPanel({
+  values,
+  bp,
+  compact = false,
+}: {
+  values: Record<VitalKey, number>;
+  bp?: { systolic: number; diastolic: number };
+  compact?: boolean;
+}) {
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-      {VITAL_DISPLAY.map((v) => {
-        const value = values[v.key];
-        const status = vitalStatus(v, value);
+    <dl className={compact ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 gap-3 sm:grid-cols-3"}>
+      {vitalReadings(values, bp).map((v) => {
+        const tone = toneFor(v.status);
         return (
-          <div key={v.key} className="flex flex-col">
-            <dt className="text-xs text-zinc-400">{v.label}</dt>
+          <div key={v.key} className={`flex flex-col rounded-xl border ${compact ? "px-3 py-2" : "p-3"} ${tone.box}`}>
+            <dt className="text-xs font-medium text-slate-600">{v.label}</dt>
             <dd className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tabular-nums text-zinc-50">{formatVital(v.key, value)}</span>
-              <span className="text-xs text-zinc-500">{v.unit}</span>
-              {status !== "normal" && (
-                <span className="text-xs font-semibold text-orange-400">{status === "low" ? "Low" : "High"}</span>
+              <span className={`${compact ? "text-xl" : "text-2xl"} font-semibold tabular-nums ${tone.value}`}>{v.value}</span>
+              <span className="text-xs text-slate-500">{v.unit}</span>
+              {v.status !== "normal" && (
+                <span className={`text-xs font-bold ${tone.flag}`}>{v.status === "low" ? "LOW" : "HIGH"}</span>
               )}
             </dd>
-            <dd className="text-[11px] text-zinc-600">
-              Normal {v.normal[0]}–{v.normal[1]}
-            </dd>
+            {!compact && <dd className="text-[11px] text-slate-500">Normal {v.normal}</dd>}
           </div>
         );
       })}

@@ -23,7 +23,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, [status, pathname, router]);
 
   if (status !== "signed-in") {
-    return <p className="p-8 text-center text-sm text-zinc-500">Checking sign-in…</p>;
+    return <p className="p-8 text-center text-sm text-slate-500">Checking sign-in…</p>;
   }
   return <>{children}</>;
 }

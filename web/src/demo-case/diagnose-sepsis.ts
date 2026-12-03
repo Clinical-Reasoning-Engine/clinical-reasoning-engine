@@ -11,13 +11,18 @@
 // notes, so these fill the gaps. They have not had a medical review.
 // Educational simulation, not medical advice.
 
-import type { DiagnoseCase, HistoryItem, TestItem } from "@/lib/diagnose/case-types";
+import type { DiagnoseCase, HistoryItem, LabRow, TestItem } from "@/lib/diagnose/case-types";
 import type { CaseData } from "@/lib/sim";
 
 import caseJson from "./sepsis-case.json";
 
 const data = caseJson as unknown as CaseData;
-const lab = (name: string) => `${data.labs[name].value} ${data.labs[name].unit}`;
+/** One lab-report row from the real extract, flagged against the adult range. */
+function labRow(key: string, name: string, low: number, high: number): LabRow {
+  const { value, unit } = data.labs[key];
+  const flag = value > high ? "H" : value < low ? "L" : undefined;
+  return { name, value: String(value), unit, range: `${low}–${high}`, ...(flag ? { flag } : {}) };
+}
 
 const history: HistoryItem[] = [
   {
@@ -265,15 +270,30 @@ const history: HistoryItem[] = [
 ];
 
 const tests: TestItem[] = [
-  { id: "cbc", label: "CBC", detail: "Complete blood count", result: `WBC ${lab("wbc")} (high)`, source: "mimic-demo" },
+  {
+    id: "cbc",
+    label: "CBC",
+    detail: "Complete blood count",
+    result: "White count is high.",
+    rows: [labRow("wbc", "WBC", 4.5, 11)],
+    source: "mimic-demo",
+  },
   {
     id: "bmp",
     label: "Basic metabolic panel",
     detail: "Electrolytes and kidney function",
-    result: `Sodium ${lab("sodium")} (low) · Potassium ${lab("potassium")} · Creatinine ${lab("creatinine")}`,
+    result: "Sodium is low. Potassium and creatinine are in range.",
+    rows: [labRow("sodium", "Sodium", 135, 145), labRow("potassium", "Potassium", 3.5, 5), labRow("creatinine", "Creatinine", 0.5, 1.1)],
     source: "mimic-demo",
   },
-  { id: "lactate", label: "Lactate", detail: "Marker of poor tissue perfusion", result: `Lactate ${lab("lactate")}`, source: "mimic-demo" },
+  {
+    id: "lactate",
+    label: "Lactate",
+    detail: "Marker of poor tissue perfusion",
+    result: "Lactate is in range.",
+    rows: [labRow("lactate", "Lactate", 0.5, 2)],
+    source: "mimic-demo",
+  },
   {
     id: "blood-cultures",
     label: "Blood cultures ×2",
@@ -297,7 +317,14 @@ const tests: TestItem[] = [
 export const sepsisDiagnoseCase: DiagnoseCase = {
   id: "sepsis",
   title: "Cough, fever and confusion",
-  patient: { age: data.patient.age, sex: data.patient.sex === "F" ? "F" : "M", source: "mimic-demo" },
+  origin: "real-record",
+  system: "Respiratory",
+  blurb: "An older woman brought in by her daughter after two days of cough and fever, now confused.",
+  place: "Emergency department",
+  about:
+    "About this case: the age, sex, vitals and lab values come from a real, de-identified hospital stay (MIMIC-IV demo). The name, history, chart and some test results were written by our team for teaching. Your results page shows which is which.",
+  chatIntro: "The patient and her daughter are here. Ask anything in your own words, the way you would at the bedside.",
+  patient: { name: "Margaret Ellis", age: data.patient.age, sex: data.patient.sex === "F" ? "F" : "M", source: "mimic-demo" },
   chiefComplaint: {
     text: "“She's been coughing and feverish for two days, and this morning she didn't know where she was.” (her daughter)",
     source: "team",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { CaseSimulator } from "./case-simulator";
 
@@ -8,9 +9,20 @@ export const metadata: Metadata = {
 
 export default function SepsisCasePage() {
   return (
-    <main className="flex min-h-full flex-1 flex-col bg-zinc-950">
+    <main className="flex min-h-full flex-1 flex-col">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-4 px-4">
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-blue-700">
+            <span aria-hidden="true" className="grid size-6 place-items-center rounded-md bg-blue-600 text-xs font-bold text-white">
+              +
+            </span>
+            Clinical Reasoning Engine
+          </Link>
+          <span className="text-sm text-slate-500">Manage mode (preview)</span>
+        </div>
+      </header>
       <CaseSimulator />
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-6 text-xs text-zinc-500">
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-6 text-xs text-slate-500">
         Educational simulation, not medical advice. Vitals and labs contain information from the{" "}
         <a className="underline" href="https://physionet.org/content/mimic-iv-demo/2.2/">
           MIMIC-IV Clinical Database Demo

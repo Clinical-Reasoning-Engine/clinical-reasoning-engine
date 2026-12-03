@@ -30,7 +30,7 @@ export function LoginForm() {
     }
   }
 
-  if (status === "loading") return <p className="text-sm text-zinc-500">Checking sign-in…</p>;
+  if (status === "loading") return <p className="text-sm text-slate-500">Checking sign-in…</p>;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
@@ -38,26 +38,26 @@ export function LoginForm() {
         <button
           onClick={handleGoogle}
           disabled={busy}
-          className="flex items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 font-semibold text-zinc-900 hover:bg-zinc-200 disabled:opacity-60"
+          className="flex items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-900 shadow-sm hover:bg-slate-50 disabled:opacity-60"
         >
           <GoogleMark />
           {busy ? "Opening Google…" : "Sign in with Google"}
         </button>
       ) : (
         <>
-          <p className="rounded-xl border border-amber-800 bg-amber-950 p-3 text-sm text-amber-200">
+          <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             Google sign-in isn&apos;t set up on this deployment yet. You can still try the case as a guest.
           </p>
           <button
             onClick={continueAsGuest}
-            className="rounded-xl bg-teal-500 px-4 py-3 font-semibold text-zinc-950 hover:bg-teal-400"
+            className="rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
           >
             Continue as guest
           </button>
         </>
       )}
       {error && (
-        <p role="alert" className="text-sm text-orange-400">
+        <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}

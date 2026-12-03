@@ -16,22 +16,22 @@ export function StepNav({ caseId }: { caseId: string }) {
         const state = i < current ? "done" : i === current ? "current" : "todo";
         return (
           <li key={step.id} className="flex items-center gap-1">
-            {i > 0 && <span aria-hidden="true" className="px-1 text-zinc-700">›</span>}
+            {i > 0 && <span aria-hidden="true" className="px-1 text-slate-300">›</span>}
             <span
               aria-current={state === "current" ? "step" : undefined}
               className={
                 "flex items-center gap-1.5 rounded-full px-2.5 py-1 " +
                 (state === "current"
-                  ? "bg-teal-500/15 font-semibold text-teal-200 ring-1 ring-teal-500/50"
+                  ? "bg-blue-50 font-semibold text-blue-800 ring-1 ring-blue-300"
                   : state === "done"
-                    ? "text-teal-400"
-                    : "text-zinc-500")
+                    ? "text-blue-700"
+                    : "text-slate-500")
               }
             >
               <span
                 className={
                   "grid size-5 place-items-center rounded-full text-[11px] " +
-                  (state === "todo" ? "border border-zinc-700" : "bg-teal-500 text-zinc-950")
+                  (state === "todo" ? "border border-slate-300" : "bg-blue-600 text-white")
                 }
               >
                 {state === "done" ? "✓" : i + 1}
