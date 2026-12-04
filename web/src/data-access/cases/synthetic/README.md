@@ -3,7 +3,7 @@
 These patients are **made up** by the team for teaching. They are not from any real record.
 
 - **Allowed:** Prof. Mandrosov approved synthetic patients (per Gor, Dec 2, 2026).
-- **Where the ideas came from:** the list of conditions follows the DERS (digestive, endocrine, reproductive) block a preclinical med student is studying. Every word in these files is original. **No practice or exam question text is copied**, and the question files themselves are **never committed** to this public repo.
+- **Where the ideas came from:** the choice of conditions and stations follows what a preclinical med student is studying: his DERS (digestive, endocrine, reproductive) block, and his OSCE study notes (which complaints are commonly practiced, and which conditions belong on each differential list). Those materials are his school's and stay private. Every word in these files is original. **No practice-question, exam or study-guide text, tables or images are copied**, and those files are **never committed** to this public repo.
 - **Medical review:** none yet. The target user (a med student) will play through them in mid-December. Until then, treat details as unchecked.
 - **Labeling:** every case has `origin: "synthetic"` and every item has `source: "synthetic"`, so the app says so on the Patient page and the Results page.
 - **Shape:** each file exports one `DiagnoseCase` (see `src/domain/diagnose/case-types.ts`). Shared question keywords live in `terms.ts`.

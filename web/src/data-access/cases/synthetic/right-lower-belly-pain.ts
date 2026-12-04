@@ -294,6 +294,7 @@ export const rightLowerBellyPainCase: DiagnoseCase = {
   title: "Belly pain that moved",
   origin: "synthetic",
   system: "Gastrointestinal",
+  station: "Abdominal pain",
   blurb: "A college student with belly pain since last night that has moved to one side.",
   place: "Emergency department",
   about:

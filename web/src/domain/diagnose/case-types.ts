@@ -19,15 +19,48 @@ export const SOURCE_LABELS: Record<Source, string> = {
 export type CaseOrigin = "real-record" | "synthetic";
 
 /** Body systems, used to group and filter cases on the landing page. */
-export type CaseSystem = "Respiratory" | "Cardiovascular" | "Gastrointestinal" | "Endocrine" | "Infectious disease" | "Reproductive";
+export type CaseSystem =
+  | "Respiratory"
+  | "Cardiovascular"
+  | "Gastrointestinal"
+  | "Endocrine"
+  | "Infectious disease"
+  | "Neurology"
+  | "Reproductive";
 
 export const CASE_SYSTEMS: CaseSystem[] = [
+  "Cardiovascular",
+  "Respiratory",
   "Gastrointestinal",
+  "Neurology",
   "Endocrine",
   "Infectious disease",
-  "Respiratory",
-  "Cardiovascular",
   "Reproductive",
+];
+
+/**
+ * The presenting complaint a case is practiced under, like an OSCE station:
+ * the student only knows the complaint, and several diagnoses can sit behind it.
+ */
+export type CaseStation =
+  | "Chest pain"
+  | "Shortness of breath & wheezing"
+  | "Headache"
+  | "Abdominal pain"
+  | "Diarrhea"
+  | "Cough & fever"
+  | "Vomiting & thirst"
+  | "Fatigue & low mood";
+
+export const CASE_STATIONS: CaseStation[] = [
+  "Chest pain",
+  "Shortness of breath & wheezing",
+  "Cough & fever",
+  "Headache",
+  "Abdominal pain",
+  "Diarrhea",
+  "Vomiting & thirst",
+  "Fatigue & low mood",
 ];
 
 export type VitalKey = "hr" | "map" | "rr" | "spo2" | "temp_f";
@@ -125,6 +158,8 @@ export type DiagnoseCase = {
   title: string;
   origin: CaseOrigin;
   system: CaseSystem;
+  /** The OSCE-style station (presenting complaint) this case is practiced under. */
+  station: CaseStation;
   /** One line for the case list, from the student's point of view. Never the diagnosis. */
   blurb: string;
   /** Where the student meets the patient, for the case list: "Emergency department", "Clinic". */
