@@ -1,5 +1,5 @@
-// Landing page: what the app is, how a case works, the case list (with
-// filters by body system), Manage mode, and where the data comes from.
+// Landing page: what the app is, how a case works, and the case picker
+// ("Today's intake": mode toggle, filters, cards), and where the data comes from.
 
 import Link from "next/link";
 
@@ -93,34 +93,17 @@ export default function Home() {
         <section id="cases" className="scroll-mt-4">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6">
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold text-slate-900">Diagnose mode: cases</h2>
+              <h2 className="text-3xl font-bold text-slate-900">Today&apos;s intake</h2>
               <p className="max-w-3xl text-slate-600">
-                Each case is one patient. &ldquo;Real record&rdquo; cases use vitals and labs from a real, de-identified
-                hospital stay; &ldquo;synthetic&rdquo; cases are written by our team. You&apos;ll be asked to sign in
-                (or continue as a guest) when you start.
+                Each patient tells you why they came in, never what they have. &ldquo;Real record&rdquo; cases use vitals
+                and labs from a real, de-identified hospital stay; &ldquo;synthetic&rdquo; cases are written by our team.
+                You&apos;ll be asked to sign in (or continue as a guest) when you start.
               </p>
             </div>
             <CaseLibrary cases={cases} />
           </div>
         </section>
 
-        <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold text-slate-900">Manage mode (preview)</h2>
-              <p className="max-w-3xl text-slate-600">
-                Treat a patient in septic shock hour by hour. Give fluids or vasopressors and watch the vitals respond:
-                the next hour is matched to what happened to similar real ICU patients.
-              </p>
-            </div>
-            <Link
-              href="/case/sepsis"
-              className="justify-self-start rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:border-slate-400"
-            >
-              Try Manage mode →
-            </Link>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-slate-200">
