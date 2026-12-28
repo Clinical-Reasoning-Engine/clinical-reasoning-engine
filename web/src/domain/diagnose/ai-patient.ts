@@ -16,6 +16,10 @@ export const MAX_REPLIES = 3;
 const NOT_COVERED = "not_covered";
 const OFF_TOPIC = "off_topic";
 
+// Greetings often mention the main complaint ("It's this chest"), so showing
+// their text made the LLM pick them for real questions such as "any chest pain?".
+const GREETING_NOTE = "(only for hello, how are you, an introduction, or an open question like what brings you in)";
+
 /**
  * What the LLM is told. Only labels and the replies the patient may give: not
  * which items are graded, why they matter, the chart's gaps or the answer key.
@@ -26,13 +30,14 @@ export function matchingPrompt(items: HistoryItem[]): string {
     "Pick the entries whose replies answer the student's question. The student may use medical terms, slang or typos.",
     "",
     "Entries, as id | topic | reply:",
-    ...items.map((i) => `${i.id} | ${i.label} | ${i.answer}`),
+    ...items.map((i) => `${i.id} | ${i.label} | ${i.category === "intro" ? GREETING_NOTE : i.answer}`),
     "",
     `The message is JSON: "question" is what to answer now; "earlier" is what the student asked just before, with the ids that answered it.`,
     "",
     "Rules:",
     "- Work out what the student means in plain words first: orthopnea is trouble breathing when lying flat, melena is black stools.",
     "- An entry fits when its reply tells the student what they asked, even briefly, partly or with a no. Sharing a word is not enough.",
+    "- Asking whether the patient has the symptom they came in with (do you have any chest pain?): pick the entry that describes how it feels, or where it is if there is none.",
     `- "ids" has one entry per thing asked, in the order asked. Most questions ask one thing. "Do you smoke or drink?" asks two.`,
     "- Never add an entry the student didn't ask about, even a related one. For a broad question, pick only the single best entry.",
     `- "meaning" is the question written so that it makes sense on its own. Usually that is "question" copied exactly. Only when it needs "earlier", spell out what it refers to, which is the latest earlier question that fits: after "Do you drink?", "How much?" means "How much do you drink?". Pick the ids for that meaning.`,

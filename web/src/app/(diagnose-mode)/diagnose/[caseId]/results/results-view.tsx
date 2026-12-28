@@ -49,14 +49,17 @@ export function ResultsView({ caseId, caseTitle }: { caseId: string; caseTitle: 
   const router = useRouter();
   const inBrowser = useInBrowser();
   const [response, setResponse] = useState<{ for: string; value: GradeResponse } | null>(null);
+  const [failedFor, setFailedFor] = useState<string | null>(null);
   const submittedAt = attempt.submission?.submittedAt ?? null;
 
   useEffect(() => {
     if (!inBrowser || !submittedAt) return;
     let cancelled = false;
-    gradeMyAttempt(caseId, JSON.stringify(attempt)).then((value) => {
-      if (!cancelled) setResponse({ for: submittedAt, value });
-    });
+    gradeMyAttempt(caseId, JSON.stringify(attempt)).then(
+      (value) => !cancelled && setResponse({ for: submittedAt, value }),
+      // Offline, a server error, or a page from before the site's last update: refreshing asks again.
+      () => !cancelled && setFailedFor(submittedAt),
+    );
     return () => {
       cancelled = true;
     };
@@ -100,6 +103,16 @@ export function ResultsView({ caseId, caseTitle }: { caseId: string; caseTitle: 
         <Link href={stepHref(caseId, "workup")} className="text-blue-700 underline">
           Go to the work-up
         </Link>
+      </Status>
+    );
+  }
+  if (failedFor === submittedAt) {
+    return (
+      <Status>
+        We couldn&apos;t grade your work-up just now. Your answers are kept.{" "}
+        <button type="button" onClick={() => window.location.reload()} className="text-blue-700 underline">
+          Refresh to try again
+        </button>
       </Status>
     );
   }
