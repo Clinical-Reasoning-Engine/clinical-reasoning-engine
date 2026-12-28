@@ -55,6 +55,23 @@ Couldn't save the attempt: [data] attempt-store.save ← attempts.saveGraded: Ti
 
 Read it left to right: it started in the **data** layer (`attempt-store.save`), on the way to the service `attempts.saveGraded`.
 
+### When the AI patient isn't answering
+
+If Groq fails, the keyword patient answers and the student sees no error, so a sudden "Sorry, I didn't understand" can be a Groq problem. The reason is in the logs: in Vercel, open the project's **Logs** and search for `AI patient unavailable`. The word in brackets says what went wrong:
+
+| Reason | What happened | Fix |
+| --- | --- | --- |
+| `no-key` | `GROQ_API_KEY` isn't set in this deployment (logged once per server instance) | add it in Vercel, then redeploy |
+| `bad-key` | Groq refused the key (401 or 403) | copy the key again with Groq's copy button, or make a new one; then redeploy |
+| `rate-limited` | over the free tier's limit (429) | wait, or move to a paid tier |
+| `timeout` | no answer within 5 seconds | usually passes; check Groq's status page if it doesn't |
+| `network` | Groq couldn't be reached | same as `timeout` |
+| `provider-down` | Groq's own error (5xx) | same as `timeout` |
+| `bad-request` | Groq didn't accept the request (another 4xx) | check `GROQ_MODEL`, then the request in `src/data-access/llm.ts` |
+| `bad-answer` | Groq answered with something the app can't use | check the prompt and schema in `src/domain/diagnose/ai-patient.ts` |
+
+`src/data-access/llm.test.ts` fakes each of these, so CI never calls Groq or needs a key. That also means CI can't tell you whether the real key works: only the logs can.
+
 ## Adding things
 
 - **A new case:** add a file under `src/data-access/cases/synthetic/` (see its README), register it in `src/domain/diagnose/steps.ts` and `src/data-access/cases/index.ts`, add sample questions to `src/data-access/cases/all-cases.test.ts`. The user tests pick it up automatically.

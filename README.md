@@ -81,6 +81,7 @@ GROQ_MODEL=...          # optional, defaults to openai/gpt-oss-120b
 ```
 
 Without the key, or when Groq is slow, down or over its rate limit, the keyword patient answers instead.
+The logs say which it was: search for `AI patient unavailable` (reasons and fixes are in [ARCHITECTURE.md](ARCHITECTURE.md)).
 Groq's free tier allowed 100 requests a day and 10 a minute for this model when we tested (Dec 27, 2026),
 shared by everyone using the key. A repeated question is remembered by the server and doesn't count again.
 

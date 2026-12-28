@@ -11,6 +11,8 @@ const answerOf = (id: string) => getDiagnoseCase(CASE)!.history.find((h) => h.id
 const groq = vi.fn<typeof fetch>();
 const groqPicks = (id: string) => groq.mockImplementation(async () => Response.json({ choices: [{ message: { content: JSON.stringify({ id }) } }] }));
 
+const logged = () => vi.mocked(console.warn).mock.calls.map(([line]) => line);
+
 // A fresh copy of the service for each test, so remembered answers don't carry over.
 let askCasePatient: typeof import("./patient").askCasePatient;
 
@@ -76,18 +78,23 @@ describe("the keyword patient takes over", () => {
   it("when there is no key, without calling the LLM", async () => {
     vi.stubEnv("GROQ_API_KEY", "");
     expect(await replyTo("Do you smoke?")).toMatchObject({ item: { id: "smoking" } });
+    await replyTo("Any allergies?");
     expect(groq).not.toHaveBeenCalled();
+    // Logged once, not for every question.
+    expect(logged()).toEqual([expect.stringContaining("AI patient unavailable (no-key)")]);
   });
 
-  it.each<[string, () => void]>([
-    ["is rate limited", () => groq.mockImplementation(async () => new Response("slow down", { status: 429 }))],
-    ["can't be reached or times out", () => groq.mockRejectedValue(new Error("timeout"))],
-    ["sends something that isn't JSON", () => groq.mockImplementation(async () => Response.json({ choices: [{ message: { content: "pmh" } }] }))],
-    ["sends nothing", () => groq.mockImplementation(async () => Response.json({}))],
-    ["picks an item the case doesn't have", () => groqPicks("made-up")],
-  ])("when the LLM %s, and the LLM is tried again next time", async (_what, breakGroq) => {
+  it.each<[string, string, () => void]>([
+    ["refuses the key", "bad-key", () => groq.mockImplementation(async () => new Response("no", { status: 401 }))],
+    ["is rate limited", "rate-limited", () => groq.mockImplementation(async () => new Response("slow down", { status: 429 }))],
+    ["can't be reached", "network", () => groq.mockRejectedValue(new TypeError("fetch failed"))],
+    ["sends something that isn't JSON", "bad-answer", () => groq.mockImplementation(async () => Response.json({ choices: [{ message: { content: "pmh" } }] }))],
+    ["sends nothing", "bad-answer", () => groq.mockImplementation(async () => Response.json({}))],
+    ["picks an item the case doesn't have", "bad-answer", () => groqPicks("made-up")],
+  ])("when the LLM %s, logs why (%s), and tries the LLM again next time", async (_what, reason, breakGroq) => {
     breakGroq();
     expect(await replyTo("Do you smoke?")).toMatchObject({ item: { id: "smoking" } });
+    expect(logged()).toEqual([expect.stringContaining(`AI patient unavailable (${reason}), using the keyword patient: [`)]);
     groqPicks("pmh");
     expect(await replyTo("Do you smoke?")).toMatchObject({ item: { id: "pmh" } });
   });
