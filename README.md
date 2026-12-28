@@ -58,16 +58,35 @@ the diagnosis, because they appear in the URL.
 | Checks on every case (links, lab flags, sample questions) | `data-access/cases/all-cases.test.ts` |
 | Vitals display (green normal, red abnormal) | `domain/diagnose/vitals-display.ts`, `ui/vitals-tone.ts` |
 | The shape every case follows | `domain/diagnose/case-types.ts` |
-| The patient's replies (keyword matcher) | `domain/diagnose/history.ts` (`askPatient`) |
+| The AI patient (which history item a question is about) | `services/patient.ts`, `domain/diagnose/ai-patient.ts`, `data-access/llm.ts` |
+| The keyword patient (the fallback) | `domain/diagnose/history.ts` (`askPatient`) |
 | One attempt (questions, tests, submission) | `domain/diagnose/attempt.ts` |
 | Grading | `domain/diagnose/grade.ts` (`gradeAttempt`), called by `services/grading.ts` |
 | Saved attempts (Firestore) | `data-access/attempt-store.ts`, `services/attempts.ts`, `domain/diagnose/attempt-record.ts` |
 | User tests (a browser plays every case) | `web/e2e/` |
 | Pages | `app/(diagnose-mode)/` |
 
+#### How the AI patient works
+
+The student's question goes to an LLM (Groq, `openai/gpt-oss-120b`), which picks the history item it is
+about. The reply is always the answer written in the case file, never text from the LLM, so it matches the
+record, is the same on every attempt, and history scoring doesn't change. The LLM sees the case's history
+topics and answers, not the chart, the tests, what is graded or the answer key.
+
+It needs one secret, set in Vercel (Settings → Environment Variables, then redeploy) or in `web/.env.local`:
+
+```bash
+GROQ_API_KEY=...        # secret: never commit it, never give it a NEXT_PUBLIC_ name
+GROQ_MODEL=...          # optional, defaults to openai/gpt-oss-120b
+```
+
+Without the key, or when Groq is slow, down or over its rate limit, the keyword patient answers instead.
+Groq's free tier allowed 100 requests a day and 10 a minute for this model when we tested (Dec 27, 2026),
+shared by everyone using the key. A repeated question is remembered by the server and doesn't count again.
+
 #### How grading works
 
-Grading is rule-based for now: no LLM is called. Everything is in `domain/diagnose/grade.ts`, and
+Grading is rule-based for now: no LLM is called for it. Everything is in `domain/diagnose/grade.ts`, and
 the tests in `grade.test.ts` show each rule with an example. The score is out of 100:
 
 | Section | Points | How it's scored |
