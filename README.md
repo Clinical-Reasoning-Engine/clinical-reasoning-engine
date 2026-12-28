@@ -154,8 +154,9 @@ npm run build
 
 ## How we work
 
+- For a whole ticket, `/work-ticket SCRUM-36` in Claude Code runs our four agents (brief, plan, build, review). See [docs/ai-pipeline.md](docs/ai-pipeline.md).
 - `main` is protected. All changes go through a pull request; nobody pushes to `main` directly.
-- **A PR can merge only when the `web-checks` gate is green and one teammate approves.** The gate needs every check to pass: layer boundaries, types, unit tests for each layer (domain, data, services), the UI build, the user tests (a browser plays every case) and the engine checks. When a check is red, its name tells you which layer broke; see ARCHITECTURE.md.
+- **A PR can merge only when the `web-checks` gate is green and one teammate approves.** (Approval is paused for winter break; the checks aren't. It comes back when classes resume in January 2027.) The gate needs every check to pass: layer boundaries, types, unit tests for each layer (domain, data, services), the UI build, the user tests (a browser plays every case) and the engine checks. When a check is red, its name tells you which layer broke; see ARCHITECTURE.md.
 - **Reviewing means reading the change**, not just clicking approve: you should be able to explain what it does ("no MVP vibe coding"). Reviews count toward participation, and the AI-use line stays in every PR.
 - **If something bad reaches production:** use Vercel's Instant Rollback to put the last good deployment back, then open a PR that reverts the change (`git revert`).
 - Every PR gets a Vercel preview link. Merging to `main` deploys to production.
