@@ -1,6 +1,6 @@
-// Rule-based "AI patient" for now: matches the student's free-text question to
-// the case's history items by keywords. An LLM can replace askPatient() later
-// without changing the pages (same input, same output shape).
+// The keyword patient: matches the student's free-text question to the case's
+// history items by keywords. It is the fallback for the AI patient
+// (ai-patient.ts, called by services/patient.ts), which returns the same shape.
 
 import type { HistoryCategory, HistoryItem } from "./case-types";
 
@@ -13,6 +13,19 @@ export const OFF_TOPIC_REPLIES = [
   "Sorry, I didn't understand the question.",
   "I think we should get back to why we're here.",
 ];
+
+/** Longest question the chat accepts. */
+export const MAX_QUESTION_LENGTH = 300;
+
+/** The patient's reply for one history item. */
+export function replyFrom(item: HistoryItem): PatientReply {
+  return { matched: true, item, speaker: item.speaker, text: item.answer };
+}
+
+/** An off-topic reply; the count of earlier ones picks which. */
+export function offTopicReply(offTopicCount: number): PatientReply {
+  return { matched: false, speaker: "Patient", text: OFF_TOPIC_REPLIES[offTopicCount % OFF_TOPIC_REPLIES.length] };
+}
 
 /** Lowercase, keep letters/numbers, collapse spaces: "Any CHEST pain?!" -> "any chest pain". */
 export function normalize(text: string): string {
@@ -66,10 +79,7 @@ export function askPatient(items: HistoryItem[], question: string, offTopicCount
       bestScore = score;
     }
   }
-  if (!best) {
-    return { matched: false, speaker: "Patient", text: OFF_TOPIC_REPLIES[offTopicCount % OFF_TOPIC_REPLIES.length] };
-  }
-  return { matched: true, item: best, speaker: best.speaker, text: best.answer };
+  return best ? replyFrom(best) : offTopicReply(offTopicCount);
 }
 
 export const CATEGORY_LABELS: Record<HistoryCategory, string> = {

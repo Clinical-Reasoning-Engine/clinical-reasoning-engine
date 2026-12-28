@@ -16,6 +16,8 @@ import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
 import type { DiagnosisOption, HistoryItem, TestItem, VitalKey } from "@/domain/diagnose/case-types";
 import { stepHref } from "@/domain/diagnose/steps";
 
+import { askThePatient } from "./actions";
+
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -89,7 +91,7 @@ export function Workup({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-5">
-          <HistoryChat history={history} locked={locked} patientName={patientName} intro={chatIntro} />
+          <HistoryChat askAction={askThePatient} history={history} locked={locked} patientName={patientName} intro={chatIntro} />
           <HistoryTracker history={history} />
         </div>
         {/* Pinned under the header on large screens, with its own scroll, so vitals and orders never leave view. */}

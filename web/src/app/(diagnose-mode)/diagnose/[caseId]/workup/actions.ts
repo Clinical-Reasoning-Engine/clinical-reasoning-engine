@@ -1,0 +1,11 @@
+"use server";
+
+// Server action for the history chat: the browser sends one question and gets
+// the patient's reply. It runs on the server so the LLM key never reaches the
+// browser. The work happens in the service layer (services/patient.ts).
+
+import { askCasePatient, type PatientResponse } from "@/services/patient";
+
+export async function askThePatient(caseId: string, question: string, offTopicCount: number): Promise<PatientResponse> {
+  return askCasePatient(caseId, question, offTopicCount);
+}
