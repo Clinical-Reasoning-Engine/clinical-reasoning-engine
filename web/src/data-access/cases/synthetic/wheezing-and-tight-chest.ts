@@ -136,15 +136,9 @@ const history: HistoryItem[] = [
   { id: "drugs", category: "social", label: "Recreational drugs", terms: terms(T.drugs), answer: "No.", speaker: "Patient", key: false },
   // Review of systems.
   { id: "chest-pain", category: "ros", label: "Chest pain", terms: ["chest pain", "pain", "hurt*", "sharp"], answer: "Tightness, not really pain. Nothing sharp.", speaker: "Patient", key: false },
-  {
-    id: "legs",
-    category: "ros",
-    label: "Leg swelling / birth control",
-    terms: ["leg*", "swelling in", "calf", "travel*", "flight", "birth control", "contracepti*", "pill"],
-    answer: "No leg swelling, no travel. I have an IUD, no pill.",
-    speaker: "Patient",
-    key: false,
-  },
+  { id: "legs", category: "ros", label: "Leg swelling", terms: ["leg*", "swelling in", "calf"], answer: "No leg swelling.", speaker: "Patient", key: false },
+  { id: "travel", category: "ros", label: "Recent travel", terms: ["travel*", "trip", "trips", "flight"], answer: "No travel.", speaker: "Patient", key: false },
+  { id: "birth-control", category: "ros", label: "Birth control", terms: ["birth control", "contracepti*", "pill", "iud"], answer: "I have an IUD, no pill.", speaker: "Patient", key: false },
   { id: "palpitations", category: "ros", label: "Heart racing", terms: ["palpitation*", "racing", "heart"], answer: "My heart's going fast. I think that's the inhaler too.", speaker: "Patient", key: false },
 ];
 

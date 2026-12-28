@@ -132,7 +132,9 @@ const SAMPLE_QUESTIONS: Record<string, [string, string][]> = {
     ["Any leg swelling or recent travel?", "legs"],
     ["Does the pain go to your back?", "back"],
     ["did you have any food before coming in?", "gi"],
-    ["have you traveled anywhere in the past 2 weeks", "legs"],
+    ["have you traveled anywhere in the past 2 weeks", "travel"],
+    ["Any long trips lately?", "travel"],
+    ["Have you been on bed rest?", "immobility"],
   ],
   "sharp-chest-pain": [
     ["When did it start?", "onset"],
@@ -147,6 +149,7 @@ const SAMPLE_QUESTIONS: Record<string, [string, string][]> = {
     ["Does anyone in your family have heart problems?", "family"],
     ["Do you use any drugs like cocaine?", "drugs"],
     ["Any leg swelling?", "legs"],
+    ["Any recent travel?", "travel"],
     ["Did you injure yourself or lift anything heavy?", "trauma"],
   ],
   "wheezing-and-tight-chest": [
@@ -165,6 +168,9 @@ const SAMPLE_QUESTIONS: Record<string, [string, string][]> = {
     ["Does anyone in your family have asthma?", "family"],
     ["Do you smoke?", "smoking"],
     ["Any chest pain?", "chest-pain"],
+    ["Any swelling in your legs?", "legs"],
+    ["Have you been on a flight recently?", "travel"],
+    ["Are you on birth control?", "birth-control"],
   ],
   "breathless-with-more-sputum": [
     ["When did this start?", "onset"],
