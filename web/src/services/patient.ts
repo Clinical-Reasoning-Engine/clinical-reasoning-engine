@@ -6,10 +6,10 @@
 // treated as untrusted, and the reply is only ever text from the case file.
 
 import { getDiagnoseCase } from "@/data-access/cases";
-import { callLLM, llmReady } from "@/data-access/llm";
+import { callLLM, LLMError, llmFailureReason, llmReady } from "@/data-access/llm";
 import { matchingPrompt, matchingSchema, replyFromMatch } from "@/domain/diagnose/ai-patient";
 import { askPatient, MAX_QUESTION_LENGTH, normalize, type PatientReply } from "@/domain/diagnose/history";
-import { describeError, inLayer } from "@/shared/layer-error";
+import { describeError, inLayer, tagError } from "@/shared/layer-error";
 
 export type PatientResponse = { ok: true; reply: PatientReply } | { ok: false; reason: "unknown-case" | "bad-question" };
 
@@ -23,6 +23,15 @@ function remember(key: string, answer: unknown) {
   remembered.set(key, answer);
 }
 
+let saidNoKey = false;
+
+/** Says once per server instance that there is no key: every question would repeat it otherwise. */
+function warnNoKey() {
+  if (saidNoKey) return;
+  saidNoKey = true;
+  console.warn("AI patient unavailable (no-key), using the keyword patient: GROQ_API_KEY is not set in this deployment.");
+}
+
 export function askCasePatient(caseId: string, question: string, offTopicCount: number): Promise<PatientResponse> {
   return inLayer("service", "patient.askCasePatient", async () => {
     const history = typeof caseId === "string" ? getDiagnoseCase(caseId)?.history : undefined;
@@ -34,7 +43,11 @@ export function askCasePatient(caseId: string, question: string, offTopicCount: 
     const keywordReply = () => askPatient(history, question, count);
     // Nothing to read (e.g. "???"): don't spend an LLM call on it.
     const asked = normalize(question);
-    if (!llmReady() || !asked) return { ok: true, reply: keywordReply() };
+    if (!asked) return { ok: true, reply: keywordReply() };
+    if (!llmReady()) {
+      warnNoKey();
+      return { ok: true, reply: keywordReply() };
+    }
 
     try {
       const key = `${caseId}\n${asked}`;
@@ -42,11 +55,12 @@ export function askCasePatient(caseId: string, question: string, offTopicCount: 
         ? remembered.get(key)
         : await callLLM({ system: matchingPrompt(history), user: question.trim(), schema: matchingSchema(history) });
       const reply = replyFromMatch(history, answer, count);
-      if (!reply) throw new Error("The LLM picked a history item this case doesn't have.");
+      if (!reply) throw new LLMError("bad-answer", "The LLM picked a history item this case doesn't have.");
       remember(key, answer);
       return { ok: true, reply };
     } catch (error) {
-      console.warn(`AI patient unavailable, using the keyword patient: ${describeError(error)}`);
+      const line = describeError(tagError("service", "patient.askCasePatient", error));
+      console.warn(`AI patient unavailable (${llmFailureReason(error)}), using the keyword patient: ${line}`);
       return { ok: true, reply: keywordReply() };
     }
   });
