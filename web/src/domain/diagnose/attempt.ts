@@ -4,11 +4,20 @@
 
 export type AskedQuestion = {
   question: string;
-  reply: string;
-  speaker: string;
-  /** The history item that matched, or null if the question was off-topic. */
-  itemId: string | null;
+  /** Usually one; a question about several things ("Do you smoke or drink?") gets one for each. */
+  replies: {
+    text: string;
+    speaker: string;
+    /** The history item this answers, or null if nothing in the case matched. */
+    itemId: string | null;
+  }[];
 };
+
+/** A question the student already asked, sent along so the patient understands follow-ups ("How much?"). */
+export type EarlierQuestion = { question: string; itemIds: string[] };
+
+/** How many earlier questions the patient keeps in mind. */
+export const EARLIER_QUESTIONS = 2;
 
 export type Submission = {
   /** Ranked differentials, #1 first. Each is the text the student entered. */
@@ -33,14 +42,23 @@ export function emptyAttempt(caseId: string): Attempt {
   return { caseId, asked: [], testsOrdered: [], submission: null, practiceMode: false, usedPracticeMode: false };
 }
 
-/** Ids of the history items the student has covered so far. */
-export function askedItemIds(attempt: Attempt): string[] {
-  return [...new Set(attempt.asked.flatMap((q) => (q.itemId ? [q.itemId] : [])))];
+function itemIdsOf(asked: AskedQuestion): string[] {
+  return asked.replies.flatMap((r) => (r.itemId ? [r.itemId] : []));
 }
 
-/** How many questions got an off-topic reply (used to alternate those replies). */
+/** The latest questions and what they matched, oldest first. */
+export function earlierQuestions(attempt: Attempt): EarlierQuestion[] {
+  return attempt.asked.slice(-EARLIER_QUESTIONS).map((q) => ({ question: q.question, itemIds: itemIdsOf(q) }));
+}
+
+/** Ids of the history items the student has covered so far. */
+export function askedItemIds(attempt: Attempt): string[] {
+  return [...new Set(attempt.asked.flatMap(itemIdsOf))];
+}
+
+/** How many questions matched nothing in the case (used to alternate those replies). */
 export function offTopicCount(attempt: Attempt): number {
-  return attempt.asked.filter((q) => q.itemId === null).length;
+  return attempt.asked.filter((q) => itemIdsOf(q).length === 0).length;
 }
 
 /** Adds a test once; ordering it again does nothing. */
@@ -65,9 +83,18 @@ function parseAsked(value: unknown): AskedQuestion[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((q) => {
     if (!q || typeof q !== "object") return [];
-    const { question, reply, speaker, itemId } = q as Record<string, unknown>;
-    if (!isString(question) || !isString(reply) || !isString(speaker)) return [];
-    return [{ question, reply, speaker, itemId: isString(itemId) ? itemId : null }];
+    const { question, replies, reply, speaker, itemId } = q as Record<string, unknown>;
+    // Attempts saved before a question could have several replies hold one reply directly.
+    const parsed = parseReplies(Array.isArray(replies) ? replies : [{ text: reply, speaker, itemId }]);
+    return isString(question) && parsed.length > 0 ? [{ question, replies: parsed }] : [];
+  });
+}
+
+function parseReplies(values: unknown[]): AskedQuestion["replies"] {
+  return values.flatMap((r) => {
+    if (!r || typeof r !== "object") return [];
+    const { text, speaker, itemId } = r as Record<string, unknown>;
+    return isString(text) && isString(speaker) ? [{ text, speaker, itemId: isString(itemId) ? itemId : null }] : [];
   });
 }
 

@@ -14,7 +14,7 @@ function attempt(overrides: Partial<Attempt> & { differentials?: [string, string
   };
 }
 
-const asked = (...ids: string[]) => ids.map((id) => ({ question: id, reply: "", speaker: "Patient", itemId: id }));
+const asked = (...ids: string[]) => ids.map((id) => ({ question: id, replies: [{ text: "", speaker: "Patient", itemId: id }] }));
 const keyIds = c.history.filter((h) => h.key).map((h) => h.id);
 const planIds = c.answerKey.plan.map((p) => p.testId);
 
@@ -136,7 +136,7 @@ describe("gradeAttempt", () => {
   it("grades a hand-made attempt safely after parseAttempt cleans it", async () => {
     const raw = JSON.stringify({
       caseId: "sepsis",
-      asked: [null, 5, { question: "x", reply: "y", speaker: "Patient", itemId: "onset" }],
+      asked: [null, 5, { question: "x", replies: [{ text: "y", speaker: "Patient", itemId: "onset" }] }],
       testsOrdered: ["cbc", 3, "cbc"],
       submission: { differentials: ["sepsis", "flu", "covid"], supportingFindings: 42 },
     });
