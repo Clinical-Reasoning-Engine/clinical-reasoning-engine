@@ -136,8 +136,7 @@ export function HistoryChat({
         </button>
       </form>
       <p className="text-xs text-slate-500">
-        Your question may be sent to an AI service to work out what you mean, so don&apos;t type personal details. The
-        answers are written by the team. Ask about one thing at a time.
+        Your question may be sent to an AI service to work out what you mean, so don&apos;t type personal details.
       </p>
     </div>
   );
