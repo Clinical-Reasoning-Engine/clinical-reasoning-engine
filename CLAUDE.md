@@ -1,0 +1,13 @@
+# Clinical Reasoning Engine
+
+A training simulator for medical students. Student capstone project (CSUN COMP 490/491). `web/` is the Next.js app on Vercel; `engine/` is offline Python.
+
+- Read ARCHITECTURE.md before changing `web/src/`. The layers are enforced by lint.
+- Checks, in `web/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`.
+- All changes go through a pull request, with What / Why / How to check and an AI-use line. Merging to `main` deploys to production, so a person merges.
+- The repo is public. Never commit secrets, `.env` files, credentialed MIMIC data, student data, or school study material.
+- Case content is unreviewed medical information. Don't invent or "correct" medical facts; flag them for a person.
+- The answer key must not reach the browser before a student submits.
+- Every team member must be able to explain the code, so prefer simple code and say why.
+- Tests never call the real LLM. The keyword patient must keep working when Groq doesn't.
+- For a whole ticket, a person can type `/work-ticket SCRUM-36`. See docs/ai-pipeline.md.
