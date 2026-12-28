@@ -85,6 +85,10 @@ The logs say which it was: search for `AI patient unavailable` (reasons and fixe
 Groq's free tier allowed 100 requests a day and 10 a minute for this model when we tested (Dec 27, 2026),
 shared by everyone using the key. A repeated question is remembered by the server and doesn't count again.
 
+After changing the prompt, run `npm run check:patient` in `web/` with the key in `web/.env.local`. It asks the
+real Groq 20 typical questions about one case (about two minutes, and 20 of the day's requests) and shows any
+it matched to the wrong topic. CI doesn't run it.
+
 #### How grading works
 
 Grading is rule-based for now: no LLM is called for it. Everything is in `domain/diagnose/grade.ts`, and

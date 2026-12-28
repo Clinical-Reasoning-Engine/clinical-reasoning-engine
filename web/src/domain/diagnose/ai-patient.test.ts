@@ -11,11 +11,23 @@ const items = chestPressureAtWorkCase.history;
 describe("matchingPrompt", () => {
   it.each(allDiagnoseCases().map((c) => [c.id, c] as const))("tells the LLM nothing from the answer key: %s", (_id, c) => {
     const prompt = matchingPrompt(c.history);
-    for (const i of c.history) expect(prompt).toContain(`${i.id} | ${i.label} | ${i.answer}`);
+    for (const i of c.history.filter((h) => h.category !== "intro")) expect(prompt).toContain(`${i.id} | ${i.label} | ${i.answer}`);
     for (const i of c.history) if (i.why) expect(prompt).not.toContain(i.why);
     for (const point of c.answerKey.teachingPoints) expect(prompt).not.toContain(point);
     for (const gap of c.chart.gaps) expect(prompt).not.toContain(gap.why);
     for (const test of c.tests) expect(prompt).not.toContain(test.result);
+  });
+});
+
+describe("greetings", () => {
+  it.each(allDiagnoseCases().map((c) => [c.id, c] as const))("are offered without their text, which can mention the complaint: %s", (_id, c) => {
+    const prompt = matchingPrompt(c.history);
+    const greetings = c.history.filter((h) => h.category === "intro");
+    expect(greetings.length).toBeGreaterThan(0);
+    for (const g of greetings) {
+      expect(prompt).toContain(`${g.id} | ${g.label} | (only for hello`);
+      expect(prompt).not.toContain(g.answer);
+    }
   });
 });
 

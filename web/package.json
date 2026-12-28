@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "check:patient": "vitest run --config vitest.live.config.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
     "lint:layers": "eslint src"

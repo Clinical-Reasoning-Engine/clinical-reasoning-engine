@@ -4,6 +4,7 @@
 // answers as the patient (services/patient.ts). If the server can't be
 // reached, the keyword patient answers right here in the browser.
 
+import { unstable_isUnrecognizedActionError as isStalePageError } from "next/navigation";
 import { useState } from "react";
 
 import { askedItemIds, offTopicCount } from "@/domain/diagnose/attempt";
@@ -11,6 +12,7 @@ import type { HistoryItem } from "@/domain/diagnose/case-types";
 import { askPatient, MAX_QUESTION_LENGTH, type PatientReply } from "@/domain/diagnose/history";
 
 import { useAttempt } from "./attempt-provider";
+import { StalePageNotice } from "./stale-page-notice";
 
 export type AskAction = (
   caseId: string,
@@ -39,12 +41,17 @@ export function HistoryChat({
   /** The question waiting for a reply, if any. */
   const [pending, setPending] = useState<string | null>(null);
 
-  async function getReply(text: string): Promise<PatientReply> {
+  /** True once the server says this page is from before the site was last updated. */
+  const [stale, setStale] = useState(false);
+
+  /** The patient's reply, or null if the page is too old to ask. */
+  async function getReply(text: string): Promise<PatientReply | null> {
     const count = offTopicCount(attempt);
     try {
       const response = await askAction(attempt.caseId, text, count);
       if (response.ok) return response.reply;
-    } catch {
+    } catch (error) {
+      if (isStalePageError(error)) return null;
       // Offline or the server failed: use the keyword patient below.
     }
     return askPatient(history, text, count);
@@ -59,6 +66,11 @@ export function HistoryChat({
     setQuestion("");
     const reply = await getReply(text);
     setPending(null);
+    if (!reply) {
+      setStale(true);
+      setQuestion(text);
+      return;
+    }
     update((a) => {
       // Submitted or started over while waiting: this reply no longer belongs to the attempt.
       if (a.submission || a.asked.length !== askedBefore) return a;
@@ -113,6 +125,7 @@ export function HistoryChat({
           </div>
         )}
       </div>
+      {stale && <StalePageNotice />}
       <form onSubmit={ask} className="flex gap-2">
         <label htmlFor="history-question" className="sr-only">
           Your question
