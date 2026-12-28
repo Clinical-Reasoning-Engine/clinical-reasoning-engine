@@ -41,6 +41,15 @@ Use it for work that needs a plan. For a typo or a one-line fix, just ask Claude
 
 To save usage, only the architect runs on Opus; the rest run on Sonnet. Change the `model:` line in an agent's file to try something else.
 
+## Keeping each other's Claude up to date
+
+We work at different times, so #ai-context in Slack is the shared notebook.
+
+- **Reading:** CLAUDE.md tells Claude to check the last week of #ai-context before a task, and to speak up if someone is already on it.
+- **Writing:** type `/team-update` when you finish or change your mind about something. Claude drafts what you did, decided and are thinking about, shows you, and posts it when you say yes.
+
+Each person connects Slack to their own Claude once: on claude.ai, Settings → Connectors → Slack. #ai-context says what's happening now. Gor's project status doc in Claude holds the full history and decisions.
+
 ## Why it's built this way
 
 - **Agents aren't always running.** Each one starts, does one job, writes a file and ends.
