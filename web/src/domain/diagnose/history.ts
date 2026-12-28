@@ -52,17 +52,33 @@ export function termMatches(normalizedText: string, term: string): boolean {
   return new RegExp(`\\b${escapeRegex(t)}${prefix ? "" : "\\b"}`).test(normalizedText);
 }
 
+// Words that say when, not what. "Did you have any food before coming in?" is
+// about food, so "food" must beat "before", and "traveled" beats "in the past".
+const TIME_WORDS = new Set(["before", "first", "time", "ever", "had", "in", "the", "past", "last", "lately", "recently", "happened"]);
+
+/** Whether a term names a topic, instead of only saying when. */
+function namesTopic(term: string): boolean {
+  return normalize(term).split(" ").some((word) => !TIME_WORDS.has(word));
+}
+
+/** More than any question's matching words can add up to, so a topic always beats time words. */
+const TOPIC_BONUS = 1_000;
+
 /**
  * How well a question matches one item. Each matching term adds its word count,
  * so a specific phrase ("getting worse", 2) beats a single word ("worse", 1).
+ * An item matched by its topic beats one matched only by words about time.
  */
 export function matchScore(question: string, item: HistoryItem): number {
   const q = normalize(question);
   let score = 0;
+  let onTopic = false;
   for (const term of item.terms) {
-    if (termMatches(q, term)) score += normalize(term.replace(/\*$/, "")).split(" ").length;
+    if (!termMatches(q, term)) continue;
+    score += normalize(term.replace(/\*$/, "")).split(" ").length;
+    onTopic ||= namesTopic(term);
   }
-  return score;
+  return onTopic ? score + TOPIC_BONUS : score;
 }
 
 /**

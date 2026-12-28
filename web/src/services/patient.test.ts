@@ -3,23 +3,39 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getDiagnoseCase } from "@/data-access/cases";
 import { NOT_COVERED_REPLY } from "@/domain/diagnose/ai-patient";
+import type { EarlierQuestion } from "@/domain/diagnose/attempt";
 import { MAX_QUESTION_LENGTH, OFF_TOPIC_REPLIES } from "@/domain/diagnose/history";
 
 const CASE = "chest-pressure-at-work";
 const answerOf = (id: string) => getDiagnoseCase(CASE)!.history.find((h) => h.id === id)!.answer;
 
 const groq = vi.fn<typeof fetch>();
-const groqPicks = (id: string) => groq.mockImplementation(async () => Response.json({ choices: [{ message: { content: JSON.stringify({ id }) } }] }));
+const groqAnswers = (meaning: string | null, ids: string[]) =>
+  groq.mockImplementation(async (_url, init) => {
+    const { question } = JSON.parse(JSON.parse(init!.body as string).messages[1].content);
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ meaning: meaning ?? question, ids }) } }] });
+  });
+/** Groq understands the question as it is. */
+const groqPicks = (...ids: string[]) => groqAnswers(null, ids);
+/** What the student's side of the last request said. */
+const sent = () => JSON.parse(JSON.parse(groq.mock.lastCall![1]!.body as string).messages[1].content);
 
 const logged = () => vi.mocked(console.warn).mock.calls.map(([line]) => line);
 
 // A fresh copy of the service for each test, so remembered answers don't carry over.
 let askCasePatient: typeof import("./patient").askCasePatient;
 
-async function replyTo(question: string, offTopicCount = 0) {
-  const response = await askCasePatient(CASE, question, offTopicCount);
+async function repliesTo(question: string, offTopicCount = 0, earlier: EarlierQuestion[] = []) {
+  const response = await askCasePatient(CASE, question, offTopicCount, earlier);
   if (!response.ok) throw new Error(response.reason);
-  return response.reply;
+  return response.replies;
+}
+
+/** For questions that get a single reply. */
+async function replyTo(question: string, offTopicCount = 0) {
+  const replies = await repliesTo(question, offTopicCount);
+  expect(replies).toHaveLength(1);
+  return replies[0];
 }
 
 beforeEach(async () => {
@@ -51,7 +67,8 @@ describe("the AI patient", () => {
     expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer test-key" });
     const { messages } = JSON.parse(init!.body as string);
-    expect(messages[1]).toEqual({ role: "user", content: "Any cardiac history?" });
+    expect(messages[1].role).toBe("user");
+    expect(sent()).toEqual({ earlier: [], question: "Any cardiac history?" });
     expect(messages[0].content).not.toContain("Any cardiac history?");
   });
 
@@ -71,6 +88,66 @@ describe("the AI patient", () => {
   it("says it isn't sure when the case doesn't cover a fair question", async () => {
     groqPicks("not_covered");
     expect(await replyTo("Any trouble hearing?")).toEqual({ matched: false, speaker: "Patient", text: NOT_COVERED_REPLY });
+  });
+});
+
+describe("who answered", () => {
+  it("is part of the response, so the chat can say when the AI isn't available", async () => {
+    groqPicks("pmh");
+    expect(await askCasePatient(CASE, "Any cardiac history?", 0)).toMatchObject({ ok: true, by: "ai" });
+    groq.mockImplementation(async () => new Response("slow down", { status: 429 }));
+    expect(await askCasePatient(CASE, "Do you smoke?", 0)).toMatchObject({ ok: true, by: "keywords" });
+  });
+});
+
+describe("a question about several things", () => {
+  it("gets an answer to each part", async () => {
+    groqPicks("smoking", "alcohol");
+    expect((await repliesTo("Do you smoke or drink?")).map((r) => r.text)).toEqual([answerOf("smoking"), answerOf("alcohol")]);
+  });
+});
+
+describe("follow-up questions", () => {
+  const smoking = { question: "Do you smoke?", itemIds: ["smoking"] };
+  const alcohol = { question: "Do you drink?", itemIds: ["alcohol"] };
+
+  it("sends the last two questions along", async () => {
+    groqAnswers("How much do you drink?", ["alcohol"]);
+    await repliesTo("How much?", 0, [{ question: "Any allergies?", itemIds: ["allergies"] }, smoking, alcohol]);
+    expect(sent()).toEqual({
+      earlier: [
+        { question: "Do you smoke?", ids: ["smoking"] },
+        { question: "Do you drink?", ids: ["alcohol"] },
+      ],
+      question: "How much?",
+    });
+  });
+
+  it("remembers a follow-up only for the same conversation", async () => {
+    groqAnswers("How much do you smoke?", ["smoking"]);
+    await repliesTo("How much?", 0, [smoking]);
+    await repliesTo("how much", 0, [smoking]);
+    expect(groq).toHaveBeenCalledTimes(1);
+    groqAnswers("How much do you drink?", ["alcohol"]);
+    expect((await repliesTo("How much?", 0, [alcohol]))[0].text).toBe(answerOf("alcohol"));
+  });
+
+  it("remembers a question that stands on its own for every conversation", async () => {
+    groqPicks("pmh");
+    await repliesTo("Any cardiac history?", 0, [smoking]);
+    await repliesTo("Any cardiac history?", 0, [alcohol]);
+    expect(groq).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops earlier questions that are malformed, too long or name items the case doesn't have", async () => {
+    groqPicks("pmh");
+    const made = [{ question: "x".repeat(MAX_QUESTION_LENGTH + 1), itemIds: [] }, { question: " Hi ", itemIds: ["made-up", 5, "smoking"] }];
+    await repliesTo("Any cardiac history?", 0, made as EarlierQuestion[]);
+    expect(sent().earlier).toEqual([{ question: "Hi", ids: ["smoking"] }]);
+    for (const [i, bad] of ["Hi", null, 5, [null, 7], [{}, { question: 3 }]].entries()) {
+      await repliesTo(`Question ${i}?`, 0, bad as unknown as EarlierQuestion[]);
+      expect(sent().earlier).toEqual([]);
+    }
   });
 });
 
