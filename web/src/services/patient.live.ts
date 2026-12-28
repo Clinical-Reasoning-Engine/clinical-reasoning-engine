@@ -28,7 +28,7 @@ const QUESTIONS: [question: string, acceptable: string[]][] = [
   ["Did either of your parents have heart trouble?", ["family"]],
   ["Do you smoke?", ["smoking"]],
   ["Any recreational drug use?", ["drugs"]],
-  ["Have you been on a long flight lately?", ["legs"]],
+  ["Have you been on a long flight lately?", ["travel"]],
   ["Is there a tearing feeling in your back?", ["back"]],
   ["Any trouble with your hearing?", ["not_covered"]],
   ["What's your diagnosis?", ["off_topic"]],
