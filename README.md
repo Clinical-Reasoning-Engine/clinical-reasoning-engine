@@ -68,10 +68,13 @@ the diagnosis, because they appear in the URL.
 
 #### How the AI patient works
 
-The student's question goes to an LLM (Groq, `openai/gpt-oss-120b`), which picks the history item it is
-about. The reply is always the answer written in the case file, never text from the LLM, so it matches the
-record, is the same on every attempt, and history scoring doesn't change. The LLM sees the case's history
+The student's question goes to an LLM (Groq, `openai/gpt-oss-120b`), which picks the history items it is
+about. The replies are always the answers written in the case file, never text from the LLM, so they match the
+record, are the same on every attempt, and history scoring doesn't change. The LLM sees the case's history
 topics and answers, not the chart, the tests, what is graded or the answer key.
+
+One question can get up to 3 answers ("Do you smoke or drink?"). The last 2 questions go along with each new
+one, so the patient understands follow-ups ("How much?"). The keyword patient does neither.
 
 It needs one secret, set in Vercel (Settings → Environment Variables, then redeploy) or in `web/.env.local`:
 

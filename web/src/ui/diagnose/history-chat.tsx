@@ -7,7 +7,7 @@
 import { unstable_isUnrecognizedActionError as isStalePageError } from "next/navigation";
 import { useState } from "react";
 
-import { askedItemIds, offTopicCount } from "@/domain/diagnose/attempt";
+import { askedItemIds, earlierQuestions, offTopicCount, type EarlierQuestion } from "@/domain/diagnose/attempt";
 import type { HistoryItem } from "@/domain/diagnose/case-types";
 import { askPatient, MAX_QUESTION_LENGTH, type PatientReply } from "@/domain/diagnose/history";
 
@@ -18,7 +18,8 @@ export type AskAction = (
   caseId: string,
   question: string,
   offTopicCount: number,
-) => Promise<{ ok: true; reply: PatientReply } | { ok: false }>;
+  earlier: EarlierQuestion[],
+) => Promise<{ ok: true; by: "ai" | "keywords"; replies: PatientReply[] } | { ok: false }>;
 
 export function HistoryChat({
   askAction,
@@ -40,21 +41,26 @@ export function HistoryChat({
   const [question, setQuestion] = useState("");
   /** The question waiting for a reply, if any. */
   const [pending, setPending] = useState<string | null>(null);
-
+  /** True when the last question was answered by the keyword patient instead of the AI. */
+  const [keywordsOnly, setKeywordsOnly] = useState(false);
   /** True once the server says this page is from before the site was last updated. */
   const [stale, setStale] = useState(false);
 
-  /** The patient's reply, or null if the page is too old to ask. */
-  async function getReply(text: string): Promise<PatientReply | null> {
+  /** The patient's replies, or null if the page is too old to ask. */
+  async function getReplies(text: string): Promise<PatientReply[] | null> {
     const count = offTopicCount(attempt);
     try {
-      const response = await askAction(attempt.caseId, text, count);
-      if (response.ok) return response.reply;
+      const response = await askAction(attempt.caseId, text, count, earlierQuestions(attempt));
+      if (response.ok) {
+        setKeywordsOnly(response.by === "keywords");
+        return response.replies;
+      }
     } catch (error) {
       if (isStalePageError(error)) return null;
       // Offline or the server failed: use the keyword patient below.
     }
-    return askPatient(history, text, count);
+    setKeywordsOnly(true);
+    return [askPatient(history, text, count)];
   }
 
   async function ask(e: React.FormEvent) {
@@ -64,18 +70,18 @@ export function HistoryChat({
     const askedBefore = attempt.asked.length;
     setPending(text);
     setQuestion("");
-    const reply = await getReply(text);
+    const replies = await getReplies(text);
     setPending(null);
-    if (!reply) {
+    if (!replies) {
       setStale(true);
       setQuestion(text);
       return;
     }
     update((a) => {
-      // Submitted or started over while waiting: this reply no longer belongs to the attempt.
+      // Submitted or started over while waiting: these replies no longer belong to the attempt.
       if (a.submission || a.asked.length !== askedBefore) return a;
-      const itemId = reply.matched ? reply.item.id : null;
-      return { ...a, asked: [...a.asked, { question: text, reply: reply.text, speaker: reply.speaker, itemId }] };
+      const said = replies.map((r) => ({ text: r.text, speaker: r.speaker, itemId: r.matched ? r.item.id : null }));
+      return { ...a, asked: [...a.asked, { question: text, replies: said }] };
     });
   }
 
@@ -99,15 +105,18 @@ export function HistoryChat({
               <span className="sr-only">You: </span>
               {q.question}
             </p>
-            <p
-              className={
-                "max-w-[85%] self-start rounded-2xl rounded-bl-sm border px-3 py-2 " +
-                (q.itemId ? "border-slate-200 bg-white text-slate-900" : "border-slate-200 bg-white italic text-slate-500")
-              }
-            >
-              <span className="block text-xs font-semibold not-italic text-slate-500">{speakerName(q.speaker)}</span>
-              {q.reply}
-            </p>
+            {q.replies.map((r, j) => (
+              <p
+                key={j}
+                className={
+                  "max-w-[85%] self-start rounded-2xl rounded-bl-sm border px-3 py-2 " +
+                  (r.itemId ? "border-slate-200 bg-white text-slate-900" : "border-slate-200 bg-white italic text-slate-500")
+                }
+              >
+                <span className="block text-xs font-semibold not-italic text-slate-500">{speakerName(r.speaker)}</span>
+                {r.text}
+              </p>
+            ))}
           </div>
         ))}
         {pending !== null && (
@@ -148,6 +157,12 @@ export function HistoryChat({
           Ask
         </button>
       </form>
+      {keywordsOnly && !locked && (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+          The AI isn&apos;t available right now, so a simpler patient is answering by keywords and may misunderstand. Short,
+          plain questions about one thing work best.
+        </p>
+      )}
       <p className="text-xs text-slate-500">
         Your question may be sent to an AI service to work out what you mean, so don&apos;t type personal details.
       </p>

@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 
 import { getDiagnoseCase } from "@/data-access/cases";
 import { callLLM } from "@/data-access/llm";
-import { matchingPrompt, matchingSchema } from "@/domain/diagnose/ai-patient";
+import { matchingMessage, matchingPrompt, matchingSchema } from "@/domain/diagnose/ai-patient";
 
 const CASE = "chest-pressure-at-work";
 /** The free tier allowed 10 requests a minute when we tested. */
@@ -38,7 +38,13 @@ const QUESTIONS: [question: string, acceptable: string[]][] = [
 const { history } = getDiagnoseCase(CASE)!;
 
 it.each(QUESTIONS)("%s", async (question, acceptable) => {
-  const { id } = (await callLLM({ system: matchingPrompt(history), user: question, schema: matchingSchema(history) })) as { id: string };
+  const { ids } = (await callLLM({
+    system: matchingPrompt(history),
+    user: matchingMessage(question, []),
+    schema: matchingSchema(history),
+  })) as { ids: string[] };
   await new Promise((done) => setTimeout(done, PAUSE_MS));
-  expect(acceptable).toContain(id);
+  // Each of these asks one thing, so exactly one answer is right.
+  expect(ids).toHaveLength(1);
+  expect(acceptable).toContain(ids[0]);
 });

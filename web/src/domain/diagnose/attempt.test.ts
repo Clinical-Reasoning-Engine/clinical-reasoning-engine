@@ -1,20 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { askedItemIds, canSubmit, emptyAttempt, offTopicCount, orderTest, parseAttempt, setPracticeMode } from "./attempt";
+import { askedItemIds, canSubmit, earlierQuestions, emptyAttempt, offTopicCount, orderTest, parseAttempt, setPracticeMode } from "./attempt";
 
 describe("attempt helpers", () => {
   const a = {
     ...emptyAttempt("sepsis"),
     asked: [
-      { question: "When did it start?", reply: "…", speaker: "Daughter", itemId: "onset" },
-      { question: "Favourite movie?", reply: "…", speaker: "Patient", itemId: null },
-      { question: "How long has she been sick?", reply: "…", speaker: "Daughter", itemId: "onset" },
+      { question: "When did it start?", replies: [{ text: "…", speaker: "Daughter", itemId: "onset" }] },
+      { question: "Favourite movie?", replies: [{ text: "…", speaker: "Patient", itemId: null }] },
+      {
+        question: "How long has she been sick, and does she smoke?",
+        replies: [
+          { text: "…", speaker: "Daughter", itemId: "onset" },
+          { text: "…", speaker: "Daughter", itemId: "smoking" },
+        ],
+      },
     ],
   };
 
   it("lists covered history items once each and counts off-topic questions", () => {
-    expect(askedItemIds(a)).toEqual(["onset"]);
+    expect(askedItemIds(a)).toEqual(["onset", "smoking"]);
     expect(offTopicCount(a)).toBe(1);
+  });
+
+  it("gives the last two questions and what they matched, oldest first", () => {
+    expect(earlierQuestions(a)).toEqual([
+      { question: "Favourite movie?", itemIds: [] },
+      { question: "How long has she been sick, and does she smoke?", itemIds: ["onset", "smoking"] },
+    ]);
   });
 
   it("orders a test only once", () => {
@@ -38,6 +51,21 @@ describe("parseAttempt", () => {
   it("restores a saved attempt", () => {
     const saved = { ...emptyAttempt("sepsis"), testsOrdered: ["cbc"] };
     expect(parseAttempt(JSON.stringify(saved), "sepsis").testsOrdered).toEqual(["cbc"]);
+  });
+});
+
+describe("saved questions", () => {
+  const parse = (asked: unknown[]) => parseAttempt(JSON.stringify({ ...emptyAttempt("sepsis"), asked }), "sepsis").asked;
+  const reply = { text: "Two days ago.", speaker: "Daughter", itemId: "onset" };
+
+  it("keeps every reply, and drops broken ones", () => {
+    const smoking = { text: "She quit.", speaker: "Daughter", itemId: "smoking" };
+    expect(parse([{ question: "q", replies: [reply, null, { text: 5 }, smoking] }])).toEqual([{ question: "q", replies: [reply, smoking] }]);
+    expect(parse([{ question: "q", replies: [] }, { replies: [reply] }, null])).toEqual([]);
+  });
+
+  it("reads attempts saved when a question had a single reply", () => {
+    expect(parse([{ question: "q", reply: "Two days ago.", speaker: "Daughter", itemId: "onset" }])).toEqual([{ question: "q", replies: [reply] }]);
   });
 });
 

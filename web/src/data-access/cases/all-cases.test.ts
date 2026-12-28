@@ -131,6 +131,8 @@ const SAMPLE_QUESTIONS: Record<string, [string, string][]> = {
     ["Do you use cocaine or other drugs?", "drugs"],
     ["Any leg swelling or recent travel?", "legs"],
     ["Does the pain go to your back?", "back"],
+    ["did you have any food before coming in?", "gi"],
+    ["have you traveled anywhere in the past 2 weeks", "legs"],
   ],
   "sharp-chest-pain": [
     ["When did it start?", "onset"],

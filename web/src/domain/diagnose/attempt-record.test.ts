@@ -8,7 +8,7 @@ import { gradeAttempt } from "./grade";
 
 const attempt: Attempt = {
   ...emptyAttempt("sepsis"),
-  asked: [{ question: "allergies?", reply: "", speaker: "Daughter", itemId: "allergies" }],
+  asked: [{ question: "allergies?", replies: [{ text: "", speaker: "Daughter", itemId: "allergies" }] }],
   testsOrdered: ["cbc"],
   usedPracticeMode: true,
   submission: {

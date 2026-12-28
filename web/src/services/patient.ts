@@ -3,18 +3,24 @@
 // over when there is no key, or when the LLM is slow, down or rate limited.
 //
 // Anyone can call the server action behind this directly, so the input is
-// treated as untrusted, and the reply is only ever text from the case file.
+// treated as untrusted, and the replies are only ever text from the case file.
 
 import { getDiagnoseCase } from "@/data-access/cases";
 import { callLLM, LLMError, llmFailureReason, llmReady } from "@/data-access/llm";
-import { matchingPrompt, matchingSchema, replyFromMatch } from "@/domain/diagnose/ai-patient";
+import { isFollowUp, matchingMessage, matchingPrompt, matchingSchema, MAX_REPLIES, repliesFromMatch } from "@/domain/diagnose/ai-patient";
+import { EARLIER_QUESTIONS, type EarlierQuestion } from "@/domain/diagnose/attempt";
+import type { HistoryItem } from "@/domain/diagnose/case-types";
 import { askPatient, MAX_QUESTION_LENGTH, normalize, type PatientReply } from "@/domain/diagnose/history";
 import { describeError, inLayer, tagError } from "@/shared/layer-error";
 
-export type PatientResponse = { ok: true; reply: PatientReply } | { ok: false; reason: "unknown-case" | "bad-question" };
+/** by: who understood the question, so the chat can say when it's only the keyword patient. */
+export type PatientResponse =
+  | { ok: true; by: "ai" | "keywords"; replies: PatientReply[] }
+  | { ok: false; reason: "unknown-case" | "bad-question" };
 
 // What the LLM answered, by case and question, so a repeated question gets the
-// same reply and doesn't use up the rate limit. Lives as long as the server instance.
+// same reply and doesn't use up the rate limit. A follow-up ("How much?") also
+// depends on the questions before it. Lives as long as the server instance.
 const MAX_REMEMBERED = 2_000;
 const remembered = new Map<string, unknown>();
 
@@ -32,7 +38,24 @@ function warnNoKey() {
   console.warn("AI patient unavailable (no-key), using the keyword patient: GROQ_API_KEY is not set in this deployment.");
 }
 
-export function askCasePatient(caseId: string, question: string, offTopicCount: number): Promise<PatientResponse> {
+/** The browser sends the earlier questions, so keep only well-formed ones and ids this case has. */
+function checkEarlier(history: HistoryItem[], earlier: unknown): EarlierQuestion[] {
+  if (!Array.isArray(earlier)) return [];
+  return earlier.slice(-EARLIER_QUESTIONS).flatMap((e: unknown) => {
+    if (!e || typeof e !== "object") return [];
+    const { question, itemIds } = e as Record<string, unknown>;
+    if (typeof question !== "string" || !question.trim() || question.length > MAX_QUESTION_LENGTH) return [];
+    const ids = Array.isArray(itemIds) ? itemIds.slice(0, MAX_REPLIES) : [];
+    return [{ question: question.trim(), itemIds: ids.filter((id) => history.some((h) => h.id === id)) }];
+  });
+}
+
+export function askCasePatient(
+  caseId: string,
+  question: string,
+  offTopicCount: number,
+  earlier: EarlierQuestion[] = [],
+): Promise<PatientResponse> {
   return inLayer("service", "patient.askCasePatient", async () => {
     const history = typeof caseId === "string" ? getDiagnoseCase(caseId)?.history : undefined;
     if (!history) return { ok: false, reason: "unknown-case" };
@@ -40,28 +63,31 @@ export function askCasePatient(caseId: string, question: string, offTopicCount: 
       return { ok: false, reason: "bad-question" };
     }
     const count = Number.isSafeInteger(offTopicCount) && offTopicCount > 0 ? offTopicCount : 0;
-    const keywordReply = () => askPatient(history, question, count);
+    const keywordResponse = (): PatientResponse => ({ ok: true, by: "keywords", replies: [askPatient(history, question, count)] });
     // Nothing to read (e.g. "???"): don't spend an LLM call on it.
     const asked = normalize(question);
-    if (!asked) return { ok: true, reply: keywordReply() };
+    if (!asked) return keywordResponse();
     if (!llmReady()) {
       warnNoKey();
-      return { ok: true, reply: keywordReply() };
+      return keywordResponse();
     }
 
     try {
-      const key = `${caseId}\n${asked}`;
-      const answer = remembered.has(key)
-        ? remembered.get(key)
-        : await callLLM({ system: matchingPrompt(history), user: question.trim(), schema: matchingSchema(history) });
-      const reply = replyFromMatch(history, answer, count);
-      if (!reply) throw new LLMError("bad-answer", "The LLM picked a history item this case doesn't have.");
-      remember(key, answer);
-      return { ok: true, reply };
+      const before = checkEarlier(history, earlier);
+      const onItsOwn = `${caseId}\n${asked}`;
+      const inContext = `${onItsOwn}\n${JSON.stringify(before.map((e) => [normalize(e.question), e.itemIds]))}`;
+      const answer =
+        remembered.get(onItsOwn) ??
+        remembered.get(inContext) ??
+        (await callLLM({ system: matchingPrompt(history), user: matchingMessage(question.trim(), before), schema: matchingSchema(history) }));
+      const replies = repliesFromMatch(history, answer, count);
+      if (!replies) throw new LLMError("bad-answer", "The LLM picked a history item this case doesn't have.");
+      remember(isFollowUp(question, answer) ? inContext : onItsOwn, answer);
+      return { ok: true, by: "ai", replies };
     } catch (error) {
       const line = describeError(tagError("service", "patient.askCasePatient", error));
       console.warn(`AI patient unavailable (${llmFailureReason(error)}), using the keyword patient: ${line}`);
-      return { ok: true, reply: keywordReply() };
+      return keywordResponse();
     }
   });
 }
