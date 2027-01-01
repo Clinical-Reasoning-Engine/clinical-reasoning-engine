@@ -18,6 +18,9 @@ export function Disclaimer() {
       . Synthetic cases are written entirely by the team. Patient names, histories and replies are made up.{" "}
       <Link className="underline" href="/privacy">
         Privacy and accessibility
+      </Link>{" "}
+      · <Link className="underline" href="/terms">
+        Terms
       </Link>
     </footer>
   );

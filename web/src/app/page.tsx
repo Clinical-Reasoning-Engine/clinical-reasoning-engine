@@ -126,6 +126,9 @@ export default function Home() {
           <p>
             <Link className="underline" href="/privacy">
               Privacy and accessibility
+            </Link>{" "}
+            · <Link className="underline" href="/terms">
+              Terms
             </Link>
           </p>
         </div>

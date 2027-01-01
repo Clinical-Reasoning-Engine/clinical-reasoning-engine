@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Clinical Reasoning Engine",
-  description: "Practice clinical decisions on virtual patients grounded in real ICU data.",
+  description: "Practice diagnosing virtual patients: take a history, order tests and get graded feedback. A student project for education only, not medical advice.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

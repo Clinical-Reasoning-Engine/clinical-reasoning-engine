@@ -32,6 +32,11 @@ export default function LoginPage() {
           <Link href="/privacy" className="text-blue-700 underline">
             What we keep and how to delete it
           </Link>
+          . By signing in you agree to the{" "}
+          <Link href="/terms" className="text-blue-700 underline">
+            terms
+          </Link>
+          .
         </p>
       </div>
       <Disclaimer />
