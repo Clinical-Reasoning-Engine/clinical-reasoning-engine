@@ -95,9 +95,7 @@ MESSY_CASES = [
             ("Ever had a clot, or a collapsed lung?", "Not me. My brother had a clot.", no("E_109", "E_21")),
             ("Do you smoke?", "No.", no("E_79")),
         ],
-        [
-            "DDXPlus can't record the long drive or his brother's clot. Is a lung clot still the best answer without them?"
-        ],
+        ["DDXPlus can't record the long drive or his brother's clot. Is a lung clot still the best answer?"],
     ),
     Case(
         "Gloria Bennett",

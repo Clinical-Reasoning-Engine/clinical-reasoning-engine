@@ -26,13 +26,25 @@ class DiagnosisModel:
     log_yes: np.ndarray  # conditions x findings: log chance of having the finding
     log_no: np.ndarray  # log chance of not having it
     questions: np.ndarray  # the question behind each finding
+    temperature: float = 1.0  # above 1 makes the model less sure of itself. See calibrate.py
 
     @classmethod
-    def fit(cls, X: sparse.csr_matrix, y: np.ndarray, n_conditions: int, questions: list[str]) -> DiagnosisModel:
+    def fit(
+        cls,
+        X: sparse.csr_matrix,
+        y: np.ndarray,
+        n_conditions: int,
+        questions: list[str],
+        known: np.ndarray | None = None,
+    ) -> DiagnosisModel:
+        """`known` (patients x findings) says which answers each patient gave. Left out, they answered everything."""
         patients = np.bincount(y, minlength=n_conditions).astype(float)
         with_finding = np.vstack([np.asarray(X[y == c].sum(axis=0)).ravel() for c in range(n_conditions)])
+        answered = patients[:, None]
+        if known is not None:
+            answered = np.vstack([known[y == c].sum(axis=0) for c in range(n_conditions)])
         # Add one patient with and one without each finding, so "never seen" doesn't become "impossible".
-        chance = (with_finding + 1) / (patients[:, None] + 2)
+        chance = (with_finding + 1) / (answered + 2)
         prior = (patients + 1) / (patients.sum() + n_conditions)
         return cls(np.log(prior), np.log(chance), np.log1p(-chance), np.array(questions))
 
@@ -41,12 +53,14 @@ class DiagnosisModel:
         return np.isin(self.questions, [*asked, *ALWAYS_KNOWN])
 
     def predict(self, X: sparse.csr_matrix, known: np.ndarray | None = None) -> np.ndarray:
-        """Chance of each condition, per patient. Columns we don't know about are left out, not counted as "no"."""
+        """Chance of each condition, per patient. Columns we don't know about are left out, not counted as "no".
+
+        `known` is one row for everybody, or one row per patient.
+        """
         if known is None:
             known = np.ones(X.shape[1], dtype=bool)
-        weight = np.where(known, self.log_yes - self.log_no, 0.0)
-        score = X @ weight.T + self.log_prior + self.log_no[:, known].sum(axis=1)
-        return _to_chances(score)
+        score = X.multiply(known) @ (self.log_yes - self.log_no).T + known @ self.log_no.T + self.log_prior
+        return _to_chances(score / self.temperature)
 
     def best_questions(self, chances: np.ndarray, asked: set[str], top: int = 3) -> list[tuple[str, float]]:
         """The questions expected to clear up the most doubt, with how much (in bits).

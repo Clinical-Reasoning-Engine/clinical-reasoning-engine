@@ -58,7 +58,7 @@ For each patient, please check: **does the diagnosis fit the answers best, and i
 
 **Please check:**
 
-- [ ] DDXPlus can't record the long drive or his brother's clot. Is a lung clot still the best answer without them?
+- [ ] DDXPlus can't record the long drive or his brother's clot. Is a lung clot still the best answer?
 
 ## 4. Gloria Bennett, 57-year-old woman
 

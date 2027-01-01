@@ -17,7 +17,7 @@ HEART_ATTACK = "Possible NSTEMI / STEMI"
 FIRST = {
     # 89.5% of heart attacks; 77.1% of the others were normal. https://pubmed.ncbi.nlm.nih.gov/25646632/
     HEART_ATTACK: 0.895,
-    # 60% in a registry, so one raised result can't rule it out. https://www.acc.org/latest-in-cardiology/articles/
+    # 60% in a registry (highest value, not always the first), so a raised result can't rule it out. https://www.acc.org/latest-in-cardiology/articles/
     # 2018/04/06/09/23/does-ua-still-exist-in-the-era-of-high-sensitivity-cardiac-troponin-assays
     "Unstable angina": 0.60,
     # Older test, patients with normal blood pressure. https://www.aafp.org/afp/2010/0101/p68a.html
