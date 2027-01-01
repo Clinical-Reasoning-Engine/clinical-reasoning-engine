@@ -141,7 +141,7 @@ function Results({
   saveStatus: SaveStatus;
   onTryAgain: () => void;
 }) {
-  const { differentials, history, plan, chartChecks } = result;
+  const { differentials, history, plan, chartChecks, exam, ruledOut, manner } = result;
   const first = differentials.slots[0];
   const headline =
     first.verdict === "correct"
@@ -312,6 +312,57 @@ function Results({
         </Card>
       </div>
 
+      {(exam || ruledOut.length > 0 || manner.length > 0) && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold text-slate-900">
+            More feedback <span className="text-sm font-normal text-slate-600">(doesn&apos;t change your score)</span>
+          </h2>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            {exam && (
+              <Card title="Physical exam">
+                <p className="text-sm text-slate-600">{exam.takeaway}</p>
+                <ul className="flex flex-col gap-3">
+                  {exam.done.map((e) => (
+                    <Line key={e.id} good title={e.label} text={`${e.finding} ${e.why}`} />
+                  ))}
+                  {exam.missed.map((e) => (
+                    <Line key={e.id} good={false} title={`${e.label} (not done)`} text={e.why} />
+                  ))}
+                </ul>
+              </Card>
+            )}
+            <div className="flex flex-col gap-6">
+              {ruledOut.length > 0 && (
+                <Card title="What the “no” answers tell you">
+                  <p className="text-sm text-slate-600">
+                    These are called pertinent negatives: what the patient doesn&apos;t have makes other causes less likely.
+                  </p>
+                  <ul className="flex flex-col gap-3">
+                    {ruledOut.map((r) => (
+                      <Line
+                        key={r.label}
+                        good={r.asked}
+                        title={r.asked ? r.label : `${r.label} (not asked)`}
+                        text={r.asked ? `“${r.answer}” Makes ${r.against} less likely.` : `The answer would have made ${r.against} less likely.`}
+                      />
+                    ))}
+                  </ul>
+                </Card>
+              )}
+              {manner.length > 0 && (
+                <Card title="How you talked to the patient">
+                  <ul className="flex flex-col gap-3">
+                    {manner.map((m) => (
+                      <Line key={m.label} good={m.done} title={m.done ? m.label : `${m.label} (not this time)`} text={m.why} />
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <Card title="Key teaching points">
         <ul className="flex list-disc flex-col gap-2 pl-5 text-slate-700 marker:text-blue-600">
           {result.teachingPoints.map((p) => (
@@ -351,6 +402,18 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="font-semibold text-slate-900">{title}</h2>
       {children}
     </section>
+  );
+}
+
+function Line({ good, title, text }: { good: boolean; title: string; text: string }) {
+  return (
+    <li className="flex gap-3">
+      <Mark good={good} />
+      <div className="flex min-w-0 flex-col">
+        <span className="text-slate-900">{title}</span>
+        <span className="text-sm text-slate-600">{text}</span>
+      </div>
+    </li>
   );
 }
 

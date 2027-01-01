@@ -3,10 +3,11 @@
 // right beside their name, and their vitals, so the student never has to
 // scroll back to check them. Vitals are green when normal, red when not.
 
-import type { VitalKey } from "@/domain/diagnose/case-types";
+import type { PortraitId, VitalKey } from "@/domain/diagnose/case-types";
 import { vitalReadings } from "@/domain/diagnose/vitals-display";
 import { toneFor } from "@/ui/vitals-tone";
 
+import { Portrait } from "./portrait";
 import { ChartDialog, type VisibleChart } from "./chart-dialog";
 
 export function initials(name: string): string {
@@ -25,6 +26,7 @@ export function PatientBanner({
   vitals,
   bp,
   chart,
+  portrait,
 }: {
   name: string;
   patientLine: string;
@@ -32,16 +34,22 @@ export function PatientBanner({
   vitals: Record<VitalKey, number>;
   bp?: { systolic: number; diastolic: number };
   chart: VisibleChart;
+  /** Cases without a portrait show the patient's initials. */
+  portrait?: PortraitId;
 }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
       <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-blue-800 ring-1 ring-blue-200"
-        >
-          {initials(name)}
-        </span>
+        {portrait ? (
+          <Portrait id={portrait} className="size-11 shrink-0 rounded-full ring-1 ring-blue-200" />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-blue-800 ring-1 ring-blue-200"
+          >
+            {initials(name)}
+          </span>
+        )}
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-900">
             {name} <span className="font-normal text-slate-600">· {patientLine}</span>

@@ -54,7 +54,7 @@ export function TestOrderPanel({ tests, locked }: { tests: TestItem[]; locked: b
                 </button>
               </div>
               {/* Always here, so a screen reader reads the result out when it arrives. */}
-              <div role="status">{ordered && <TestResult test={t} />}</div>
+              <div role="status" className={ordered ? "" : "-mt-2"}>{ordered && <TestResult test={t} />}</div>
             </li>
           );
         })}

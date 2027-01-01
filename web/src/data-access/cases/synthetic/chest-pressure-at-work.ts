@@ -3,12 +3,12 @@
 // notes; no text from them was copied. No medical review yet.
 // Educational simulation, not medical advice.
 
-import type { DiagnoseCase, HistoryItem, TestItem } from "@/domain/diagnose/case-types";
+import type { DiagnoseCase, ExamItem, HistoryItem, TestItem } from "@/domain/diagnose/case-types";
 
 import { T, terms } from "./terms";
 
 const history: HistoryItem[] = [
-  { id: "greeting", category: "intro", label: "Greeting", terms: terms(T.greeting), answer: "Hi, doc. It's this chest. It won't let up.", speaker: "Patient", key: false },
+  { id: "greeting", category: "intro", label: "Greeting", terms: terms(T.greeting), answer: "Hi, doc. It's this chest. It won't let up.", speaker: "Patient", key: false, manner: { label: "Said hello", why: "Say who you are and what you're there to do before the first question." } },
   {
     id: "onset",
     category: "hpi",
@@ -37,6 +37,7 @@ const history: HistoryItem[] = [
     answer: "Resting didn't help. Breathing deep or moving around doesn't change it, and pushing on my chest doesn't hurt.",
     speaker: "Patient",
     key: true,
+    arguesAgainst: "pericarditis, pleurisy and a sore chest wall",
     why: "Pain that doesn't change with breathing, position or pressing on the chest makes pericarditis, pleurisy and costochondritis less likely.",
   },
   { id: "severity", category: "hpi", label: "Severity", terms: terms(T.severity), answer: "An 8 out of 10.", speaker: "Patient", key: false },
@@ -71,7 +72,7 @@ const history: HistoryItem[] = [
     why: "Pressure or squeezing is typical of ischemic pain; sharp, stabbing pain points elsewhere (pericarditis, pleurisy, dissection).",
   },
   { id: "timing", category: "hpi", label: "Timing", terms: terms(T.timing), answer: "Constant for two hours. Maybe a little worse now.", speaker: "Patient", key: false },
-  { id: "fever", category: "hpi", label: "Fever", terms: terms(T.fever), answer: "No fever. No recent colds.", speaker: "Patient", key: false },
+  { id: "fever", category: "hpi", label: "Fever", terms: terms(T.fever), answer: "No fever. No recent colds.", speaker: "Patient", key: false, arguesAgainst: "pneumonia and viral pericarditis" },
   // Past medical history.
   {
     id: "pmh",
@@ -126,6 +127,7 @@ const history: HistoryItem[] = [
     answer: "No, never.",
     speaker: "Patient",
     key: true,
+    arguesAgainst: "chest pain from cocaine",
     why: "Cocaine can cause chest pain and heart attacks even in young people, so it should always be asked about.",
   },
   // Review of systems.
@@ -137,6 +139,7 @@ const history: HistoryItem[] = [
     answer: "No swelling in my legs.",
     speaker: "Patient",
     key: true,
+    arguesAgainst: "a pulmonary embolism (a clot in the lung)",
     why: "Leg swelling would raise concern for a pulmonary embolism.",
   },
   {
@@ -147,6 +150,7 @@ const history: HistoryItem[] = [
     answer: "No long trips.",
     speaker: "Patient",
     key: true,
+    arguesAgainst: "a pulmonary embolism (a clot in the lung)",
     why: "Recent travel would raise concern for a pulmonary embolism.",
   },
   { id: "immobility", category: "ros", label: "Bed rest", terms: ["laid up", "bed rest", "bedridden", "stuck in bed", "immobil*"], answer: "I haven't been laid up.", speaker: "Patient", key: false },
@@ -158,10 +162,147 @@ const history: HistoryItem[] = [
     answer: "No, nothing in my back. It's all in front.",
     speaker: "Patient",
     key: true,
+    arguesAgainst: "an aortic dissection",
     why: "Sudden tearing pain going through to the back would point to an aortic dissection, which must not get blood thinners.",
   },
   { id: "dizzy", category: "ros", label: "Dizziness / fainting", terms: terms(T.neuro), answer: "A little lightheaded. I didn't pass out.", speaker: "Patient", key: false },
-  { id: "gi", category: "ros", label: "Heartburn / eating", terms: ["heartburn", "reflux", "indigestion", "eating", "food", "meal*", "burning"], answer: "I don't get heartburn. It's not related to eating.", speaker: "Patient", key: false },
+  { id: "gi", category: "ros", label: "Heartburn / eating", terms: ["heartburn", "reflux", "indigestion", "eating", "food", "meal*", "burning"], answer: "I don't get heartburn. It's not related to eating.", speaker: "Patient", key: false, arguesAgainst: "acid reflux" },
+  // Who he is, and how the student treats him. Not graded. Listed last, so a medical question wins a tie.
+  {
+    id: "worries",
+    category: "intro",
+    label: "What worries him",
+    terms: ["worr*", "scared", "afraid", "concern*", "fear*", "frighten*", "nervous", "anxious"],
+    answer: "Honestly? That it's something bad. I keep thinking about my dad.",
+    speaker: "Patient",
+    key: false,
+    manner: { label: "Asked what worries him", why: "Worries often hold a clue. Here it leads to his father, so ask about his family next." },
+    aiHint: "(only when asked what worries, scares or concerns him, or how he is feeling about this)",
+  },
+  {
+    id: "ideas",
+    category: "intro",
+    label: "What he thinks it is",
+    terms: ["what do you think", "do you think", "any idea", "any ideas", "your guess"],
+    answer: "I told the guys I pulled something. But I've pulled plenty of muscles, and this isn't that.",
+    speaker: "Patient",
+    key: false,
+    manner: { label: "Asked what he thinks is wrong", why: "It shows respect, and tells you what he's already expecting to hear." },
+    aiHint: "(only when asked what he himself thinks is causing this)",
+  },
+  {
+    id: "wishes",
+    category: "intro",
+    label: "What he hopes for",
+    terms: ["hope", "hopes", "hoping", "expect*", "what would you like", "what do you want", "most important to you", "wife", "call anyone", "call someone"],
+    answer: "Just give it to me straight. And could somebody call Elena, my wife? I don't want her hearing this from the guys at work.",
+    speaker: "Patient",
+    key: false,
+    manner: { label: "Asked what he wants from you", why: "He wants plain answers and his wife told. Small things like this build trust." },
+    aiHint: "(only when asked what he wants, hopes for or expects today, or whether someone should be called)",
+  },
+  {
+    id: "permission",
+    category: "intro",
+    label: "Permission to examine",
+    terms: ["examine*", "examination", "physical exam", "listen to your heart", "listen to your lungs", "listen to your chest", "take a look at you"],
+    answer: "Go ahead, doc. Do what you need to do.",
+    speaker: "Patient",
+    key: false,
+    manner: { label: "Asked before examining him", why: "Ask first and say what you're about to do. It's basic respect, and OSCEs look for it." },
+    aiHint: "(only when the student asks to examine, touch or listen to him, or explains they are about to)",
+  },
+  {
+    id: "kindness",
+    category: "intro",
+    label: "A kind word",
+    terms: ["sorry", "must be", "sounds scary", "sounds painful", "sounds awful", "sounds hard", "sounds rough", "here to help", "take good care", "take care of you", "good hands", "don t worry", "hang in there", "we ll help"],
+    answer: "Thanks, doc. That helps. I'm trying to keep it together.",
+    speaker: "Patient",
+    key: false,
+    manner: { label: "Said something kind", why: "Naming how he feels takes a few seconds. Worried patients tell you more once they feel heard." },
+    aiHint: "(only when the student comforts, reassures or sympathizes with him and asks nothing else)",
+  },
+];
+
+// The physical exam. Mostly normal on purpose: see the takeaway.
+const exam: ExamItem[] = [
+  {
+    id: "look",
+    region: "Overall",
+    label: "Look at him from the end of the bed",
+    finding: "Pale, sweaty and uncomfortable, one hand on his chest. Awake and talking in full sentences.",
+    key: true,
+    why: "Looking pale and sweaty tells you he's unwell before you touch him, and that this can't wait.",
+    source: "synthetic",
+  },
+  {
+    id: "jvp",
+    region: "Neck",
+    label: "Look at the neck veins (JVP)",
+    finding: "Not raised.",
+    key: true,
+    why: "Raised neck veins would suggest heart failure, or fluid pressing on the heart (tamponade).",
+    source: "synthetic",
+  },
+  { id: "carotids", region: "Neck", label: "Listen over the neck arteries", finding: "No bruits.", key: false, source: "synthetic" },
+  {
+    id: "heart-sounds",
+    region: "Heart",
+    label: "Listen to the heart",
+    finding: "Regular rhythm, normal first and second heart sounds. No murmur. No rub.",
+    key: true,
+    why: "A rub points to pericarditis. A new murmur could mean a damaged valve or an aortic dissection.",
+    source: "synthetic",
+  },
+  { id: "apex", region: "Heart", label: "Feel for the apex beat", finding: "In the normal place.", key: false, source: "synthetic" },
+  {
+    id: "lung-sounds",
+    region: "Lungs",
+    label: "Listen to the lungs",
+    finding: "Clear, with equal air entry on both sides. No crackles or wheeze.",
+    key: true,
+    why: "Crackles would suggest heart failure. Quiet breath sounds on one side would suggest a collapsed lung.",
+    source: "synthetic",
+  },
+  { id: "percussion", region: "Lungs", label: "Tap on the chest (percussion)", finding: "Resonant on both sides.", key: false, source: "synthetic" },
+  {
+    id: "chest-wall",
+    region: "Chest wall",
+    label: "Press on the chest wall",
+    finding: "Not tender. Pressing doesn't bring on his pain.",
+    key: true,
+    why: "Pain you can bring on by pressing points to the chest wall. Not being able to makes that less likely.",
+    source: "synthetic",
+  },
+  { id: "belly", region: "Belly", label: "Feel the belly", finding: "Soft and not tender. No masses.", key: false, source: "synthetic" },
+  {
+    id: "arm-pressures",
+    region: "Arms & legs",
+    label: "Take the blood pressure in both arms",
+    finding: "152/94 on the right, 150/92 on the left.",
+    key: true,
+    why: "A big difference between the arms would suggest an aortic dissection, where blood thinners can be deadly.",
+    source: "synthetic",
+  },
+  {
+    id: "pulses",
+    region: "Arms & legs",
+    label: "Feel the pulses in the wrists and feet",
+    finding: "Strong and equal on both sides.",
+    key: true,
+    why: "A weak or missing pulse on one side is another warning sign of an aortic dissection.",
+    source: "synthetic",
+  },
+  {
+    id: "legs-exam",
+    region: "Arms & legs",
+    label: "Check both legs",
+    finding: "No swelling. Calves soft and not tender.",
+    key: true,
+    why: "One swollen, tender calf would raise concern for a clot. Swelling in both legs would suggest heart failure.",
+    source: "synthetic",
+  },
 ];
 
 const tests: TestItem[] = [
@@ -261,7 +402,7 @@ export const chestPressureAtWorkCase: DiagnoseCase = {
   openingVitals: {
     values: { hr: 98, map: 113, rr: 20, spo2: 96, temp_f: 98.4 },
     bp: { systolic: 152, diastolic: 94 },
-    note: "Triage vitals. Same blood pressure in both arms.",
+    note: "Triage vitals.",
     source: "synthetic",
   },
   chart: {
@@ -283,6 +424,16 @@ export const chestPressureAtWorkCase: DiagnoseCase = {
     ],
   },
   history,
+  exam: {
+    items: exam,
+    takeaway: "His exam is almost normal, and that is common in a heart attack. A normal exam doesn't rule one out. It helps by making the other causes less likely.",
+  },
+  persona: {
+    portrait: "daniel",
+    looks: { worried: "pale, sweaty and worried", calmer: "still in pain, but a little calmer" },
+    calmedBy: ["kindness", "worries"],
+    askedAgain: ["Like I said:", "Same as I told you, doc."],
+  },
   tests,
   diagnoses: [
     {

@@ -39,6 +39,11 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** The item without what only Feedback may show, for sending to the browser before the student submits. */
+export function withoutFeedback({ id, category, label, terms, answer, speaker, key }: HistoryItem): HistoryItem {
+  return { id, category, label, terms, answer, speaker, key };
+}
+
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

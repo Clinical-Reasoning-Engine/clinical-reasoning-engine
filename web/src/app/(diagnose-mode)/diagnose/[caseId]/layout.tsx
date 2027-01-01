@@ -47,6 +47,7 @@ export default async function DiagnoseCaseLayout({ children, params }: LayoutPro
                 vitals={openingVitals.values}
                 bp={openingVitals.bp}
                 chart={chartForStudent(diagnoseCase.chart)}
+                portrait={diagnoseCase.persona?.portrait}
               />
               <StepNav caseId={caseId} />
             </div>

@@ -87,6 +87,44 @@ export type HistoryItem = {
   key: boolean;
   /** Why it matters, shown in Feedback if the student missed it. */
   why?: string;
+  /**
+   * A pertinent negative: the answer is a "no" that makes another diagnosis
+   * less likely. Says which one, e.g. "a blood clot in the lung". Feedback only.
+   */
+  arguesAgainst?: string;
+  /** For talking to the patient well (a kind word, asking about worries). Feedback only. */
+  manner?: { label: string; why: string };
+  /** What the AI is told about an "intro" item instead of the reply, so it knows when to pick it. */
+  aiHint?: string;
+};
+
+/** Where on the body an exam maneuver is done, head to toe. */
+export type ExamRegion = "Overall" | "Neck" | "Heart" | "Lungs" | "Chest wall" | "Belly" | "Arms & legs";
+
+/** One thing the student can do to examine the patient, and what they find. */
+export type ExamItem = {
+  id: string;
+  region: ExamRegion;
+  label: string;
+  finding: string;
+  /** Key maneuvers are the ones Feedback mentions when they were skipped. */
+  key: boolean;
+  why?: string;
+  source: Source;
+};
+
+/** Portraits we have drawn (ui/diagnose/portrait.tsx). */
+export type PortraitId = "daniel";
+
+/** What makes the patient feel like a person. Every word still comes from the case file. */
+export type Persona = {
+  portrait: PortraitId;
+  /** How the patient looks, to follow "Daniel is ...", and for screen readers. */
+  looks: { worried: string; calmer: string };
+  /** History items that calm him down once the student has asked or said them. */
+  calmedBy: string[];
+  /** Said before an answer he has already given, in turn. */
+  askedAgain: string[];
 };
 
 /** One line of a lab report. flag is set when the value is outside the range. */
@@ -184,6 +222,9 @@ export type DiagnoseCase = {
   };
   chart: PatientChart;
   history: HistoryItem[];
+  /** The physical exam, for cases that have one. takeaway is shown in Feedback. */
+  exam?: { items: ExamItem[]; takeaway: string };
+  persona?: Persona;
   tests: TestItem[];
   diagnoses: DiagnosisOption[];
   answerKey: AnswerKey;

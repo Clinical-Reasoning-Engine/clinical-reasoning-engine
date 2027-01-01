@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getCase } from "@/services/cases";
+import { examForStudent, getCase, historyForStudent } from "@/services/cases";
 
 import { Workup } from "./workup";
 
@@ -25,7 +25,9 @@ export default async function DiagnoseWorkupPage({ params }: PageProps<"/diagnos
       chatIntro={c.chatIntro}
       vitals={c.openingVitals.values}
       bp={c.openingVitals.bp}
-      history={c.history}
+      history={historyForStudent(c)}
+      exam={examForStudent(c)}
+      persona={c.persona}
       tests={c.tests}
       diagnoses={c.diagnoses}
     />

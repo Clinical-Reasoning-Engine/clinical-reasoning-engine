@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { askedItemIds, canSubmit, earlierQuestions, emptyAttempt, offTopicCount, orderTest, parseAttempt, setPracticeMode } from "./attempt";
+import { askedItemIds, canSubmit, earlierQuestions, emptyAttempt, examine, hasStarted, offTopicCount, orderTest, parseAttempt, setPracticeMode } from "./attempt";
 
 describe("attempt helpers", () => {
   const a = {
@@ -66,6 +66,33 @@ describe("saved questions", () => {
 
   it("reads attempts saved when a question had a single reply", () => {
     expect(parse([{ question: "q", reply: "Two days ago.", speaker: "Daughter", itemId: "onset" }])).toEqual([{ question: "q", replies: [reply] }]);
+  });
+});
+
+describe("the physical exam and the typed diagnosis", () => {
+  it("does a maneuver only once", () => {
+    const once = examine(emptyAttempt("sepsis"), "lungs");
+    expect(examine(once, "lungs").examined).toEqual(["lungs"]);
+  });
+
+  it("survive a refresh", () => {
+    const draft = { differentials: ["Sepsis", "", ""] as [string, string, string], supportingFindings: "fever", planNote: "" };
+    const saved = { ...examine(emptyAttempt("sepsis"), "lungs"), draft };
+    expect(parseAttempt(JSON.stringify(saved), "sepsis")).toEqual(saved);
+  });
+
+  it("start empty for attempts saved before they existed, or broken ones", () => {
+    const old = { caseId: "sepsis", asked: [], testsOrdered: ["cbc"], submission: null };
+    expect(parseAttempt(JSON.stringify(old), "sepsis")).toEqual({ ...emptyAttempt("sepsis"), testsOrdered: ["cbc"] });
+    const broken = { ...old, examined: [1, "lungs", "lungs"], draft: { differentials: ["a"] } };
+    expect(parseAttempt(JSON.stringify(broken), "sepsis")).toMatchObject({ examined: ["lungs"], draft: emptyAttempt("sepsis").draft });
+  });
+
+  it("count as having started", () => {
+    const empty = emptyAttempt("sepsis");
+    expect(hasStarted(empty)).toBe(false);
+    expect(hasStarted(examine(empty, "lungs"))).toBe(true);
+    expect(hasStarted({ ...empty, draft: { ...empty.draft, planNote: "ICU" } })).toBe(true);
   });
 });
 

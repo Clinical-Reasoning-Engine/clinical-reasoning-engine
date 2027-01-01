@@ -50,6 +50,17 @@ describe.each(ALL.map((c) => [c.id, c] as [string, DiagnoseCase]))("case %s", (_
     for (const g of c.chart.gaps) expect(historyIds.has(g.historyItemId), g.historyItemId).toBe(true);
   });
 
+  it("has an exam with unique ids and a reason for every key maneuver, if it has one", () => {
+    const items = c.exam?.items ?? [];
+    expect(new Set(items.map((e) => e.id)).size).toBe(items.length);
+    for (const e of items.filter((e) => e.key)) expect(e.why, e.id).toBeTruthy();
+    for (const e of items) expect(e.source).toBe(c.patient.source);
+  });
+
+  it("only calms the patient down with things the student can say", () => {
+    for (const id of c.persona?.calmedBy ?? []) expect(historyIds.has(id), id).toBe(true);
+  });
+
   it("matches every diagnosis label to itself", () => {
     for (const d of c.diagnoses) expect(matchDiagnosis(c.diagnoses, d.label), d.label).toBe(d.id);
   });

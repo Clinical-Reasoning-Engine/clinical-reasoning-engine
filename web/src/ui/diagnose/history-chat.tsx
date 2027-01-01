@@ -9,12 +9,14 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { askedItemIds, earlierQuestions, offTopicCount, type EarlierQuestion } from "@/domain/diagnose/attempt";
-import type { HistoryItem } from "@/domain/diagnose/case-types";
+import type { HistoryItem, Persona } from "@/domain/diagnose/case-types";
 import { askPatient, MAX_QUESTION_LENGTH, type KeywordReason, type PatientReply } from "@/domain/diagnose/history";
 
+import { inHisWords, moodOf } from "@/domain/diagnose/persona";
 import { getSignInToken } from "@/services/auth";
 
 import { useAttempt } from "./attempt-provider";
+import { Portrait } from "./portrait";
 import { StalePageNotice } from "./stale-page-notice";
 
 export type AskAction = (
@@ -38,6 +40,7 @@ export function HistoryChat({
   locked,
   patientName,
   intro,
+  persona,
 }: {
   /** Asks the patient on the server. */
   askAction: AskAction;
@@ -45,10 +48,13 @@ export function HistoryChat({
   locked: boolean;
   patientName: string;
   intro: string;
+  persona?: Persona;
 }) {
   // Replies from the patient show their first name; relatives keep their role ("Daughter").
   const speakerName = (speaker: string) => (speaker === "Patient" ? patientName.split(" ")[0] : speaker);
   const { attempt, update } = useAttempt();
+  // Greetings and kind words get an answer, but they aren't history topics.
+  const topics = askedItemIds(attempt).filter((id) => history.some((h) => h.id === id && h.category !== "intro")).length;
   const [question, setQuestion] = useState("");
   /** The question waiting for a reply, if any. */
   const [pending, setPending] = useState<string | null>(null);
@@ -91,7 +97,7 @@ export function HistoryChat({
     update((a) => {
       // Submitted or started over while waiting: these replies no longer belong to the attempt.
       if (a.submission || a.asked.length !== askedBefore) return a;
-      const said = replies.map((r) => ({ text: r.text, speaker: r.speaker, itemId: r.matched ? r.item.id : null }));
+      const said = replies.map((r) => ({ text: inHisWords(persona, a, r), speaker: r.speaker, itemId: r.matched ? r.item.id : null }));
       return { ...a, asked: [...a.asked, { question: text, replies: said }] };
     });
   }
@@ -100,8 +106,17 @@ export function HistoryChat({
     <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-semibold text-slate-900">Take a history</h2>
-        <span className="text-xs text-slate-600">{askedItemIds(attempt).length} topics covered</span>
+        <span className="text-xs text-slate-600">{topics === 1 ? "1 topic" : `${topics} topics`} covered</span>
       </div>
+      {persona && (
+        <div className="flex items-center gap-3">
+          <Portrait id={persona.portrait} mood={moodOf(persona, attempt)} className="size-16 shrink-0 rounded-2xl" />
+          {/* role=status: a screen reader says it when his mood changes. */}
+          <p role="status" className="text-sm text-slate-700">
+            {patientName.split(" ")[0]} is {persona.looks[moodOf(persona, attempt)]}.
+          </p>
+        </div>
+      )}
       <div
         ref={(el) => {
           if (el) el.scrollTop = el.scrollHeight;
