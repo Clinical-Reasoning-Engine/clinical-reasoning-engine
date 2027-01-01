@@ -8,6 +8,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { ask, orderTest, signInAsGuest } from "./helpers";
 
+// No fades: a color halfway through a change can fail the contrast check.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const CASE = "/diagnose/chest-pressure-at-work";
 
