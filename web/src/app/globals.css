@@ -14,6 +14,22 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Keyboard users need to see where they are. */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* For people who get dizzy from movement on screen. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

@@ -66,7 +66,7 @@ export function AttemptsList() {
         <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="flex items-baseline gap-1 sm:w-24">
             <span className="text-3xl font-semibold tabular-nums text-slate-900">{r.total}</span>
-            <span className="text-sm text-slate-500">/ {r.max}</span>
+            <span className="text-sm text-slate-600">/ {r.max}</span>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="font-medium text-slate-900">{r.caseTitle}</span>
@@ -74,7 +74,7 @@ export function AttemptsList() {
               {formatDate(r.submittedAt)} · Your #1: {r.firstDiagnosis.entered}
               {FIRST_VERDICT[r.firstDiagnosis.verdict] ? ` (${FIRST_VERDICT[r.firstDiagnosis.verdict]})` : ""}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600">
               {r.sections.map((s) => `${s.label} ${s.score}/${s.max}`).join(" · ")}
               {r.usedPracticeMode ? " · Practice mode" : ""}
             </span>

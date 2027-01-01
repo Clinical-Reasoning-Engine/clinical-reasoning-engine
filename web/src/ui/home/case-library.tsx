@@ -86,7 +86,7 @@ function FilterSidebar({
                 />
                 {o.label}
               </span>
-              <span className="font-mono text-xs text-slate-500">{o.count}</span>
+              <span className="font-mono text-xs text-slate-600">{o.count}</span>
             </label>
           ))}
         </fieldset>

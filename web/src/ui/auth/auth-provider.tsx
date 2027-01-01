@@ -9,7 +9,8 @@
 //   tab (sessionStorage), so a refresh keeps you in; closing the tab ends it.
 //
 // We keep only a first name (for the header) and the Firebase user id (to save
-// attempts under it in Firestore). We don't store the email or anything else.
+// attempts under it in Firestore). Firebase itself keeps
+// each account's Google name, email and photo link (see /privacy).
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 

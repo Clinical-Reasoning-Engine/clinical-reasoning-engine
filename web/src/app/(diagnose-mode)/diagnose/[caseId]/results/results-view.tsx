@@ -155,7 +155,7 @@ function Results({
       <section className="grid items-center gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)_auto]">
         <div className="flex items-baseline gap-1">
           <span className="text-5xl font-semibold tabular-nums text-slate-900">{result.total}</span>
-          <span className="text-lg text-slate-500">/ {result.max}</span>
+          <span className="text-lg text-slate-600">/ {result.max}</span>
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           <h1 className="text-lg font-semibold text-slate-900">{headline}</h1>
@@ -214,7 +214,7 @@ function Results({
                     #{s.rank} {s.entered}
                   </span>
                   {s.matchedLabel && s.matchedLabel.toLowerCase() !== s.entered.toLowerCase() && (
-                    <span className="text-xs text-slate-500">Read as: {s.matchedLabel}</span>
+                    <span className="text-xs text-slate-600">Read as: {s.matchedLabel}</span>
                   )}
                   <span className="text-sm text-slate-600">{VERDICT_TEXT[s.verdict]}</span>
                 </div>
@@ -247,7 +247,7 @@ function Results({
                     <Mark good={false} />
                     <div className="flex flex-col">
                       <span className="text-slate-900">
-                        {m.label} <span className="text-xs text-slate-500">{m.category}</span>
+                        {m.label} <span className="text-xs text-slate-600">{m.category}</span>
                       </span>
                       <span className="text-sm text-slate-600">{m.why}</span>
                     </div>
@@ -272,7 +272,7 @@ function Results({
                   <div className="flex flex-col">
                     <span className="text-slate-900">
                       {t.label}
-                      {!t.done && <span className="text-sm text-slate-500"> (not ordered)</span>}
+                      {!t.done && <span className="text-sm text-slate-600"> (not ordered)</span>}
                     </span>
                     <span className="text-sm text-slate-600">{t.why}</span>
                     <SourceNote source={t.source} />
@@ -339,7 +339,7 @@ function SaveNote({ status }: { status: SaveStatus }) {
     guest: "Guest mode: this attempt isn't saved. Sign in with Google to keep a history of your attempts.",
   };
   return (
-    <p role="status" className="-mt-3 text-sm text-slate-500">
+    <p role="status" className="-mt-3 text-sm text-slate-600">
       {text[status]}
     </p>
   );
@@ -372,5 +372,5 @@ function Mark({ good, partial = false }: { good: boolean; partial?: boolean }) {
 }
 
 function SourceNote({ source }: { source: Source }) {
-  return <span className="text-xs text-slate-500">Source: {SOURCE_LABELS[source]}</span>;
+  return <span className="text-xs text-slate-600">Source: {SOURCE_LABELS[source]}</span>;
 }

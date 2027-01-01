@@ -88,9 +88,27 @@ The logs say which it was: search for `AI patient unavailable` (reasons and fixe
 Groq's free tier allowed 100 requests a day and 10 a minute for this model when we tested (Dec 27, 2026),
 shared by everyone using the key. A repeated question is remembered by the server and doesn't count again.
 
+#### Who can use the AI patient
+
+So that one person or a script can't use up the free tier, the server (`services/patient.ts`) checks two things
+before it sends a question to Groq:
+
+- **Signed in:** the browser sends its Firebase ID token and `data-access/id-token.ts` checks Google's signature on it.
+  Where Firebase isn't set up (CI, a fresh clone) everyone counts as one guest.
+- **Under the limit:** 8 new questions a minute and 40 a day per student (`domain/diagnose/ask-limit.ts`). The count
+  lives in the server's memory, so it is per server instance and restarts with each deploy. Groq's own limit is the hard stop.
+
+Anyone else still gets the keyword patient, and the chat says why.
+
 After changing the prompt, run `npm run check:patient` in `web/` with the key in `web/.env.local`. It asks the
 real Groq 20 typical questions about one case (about two minutes, and 20 of the day's requests) and shows any
 it matched to the wrong topic. CI doesn't run it.
+
+#### Privacy and accessibility
+
+`/privacy` says what we keep and who else handles it. If you save or send anything new, change that page in the same
+pull request. We aim for WCAG 2.1 AA: `e2e/accessibility.spec.ts` runs axe-core on the main pages in CI. It finds only what a
+program can find, so also try new screens with just the keyboard.
 
 #### How grading works
 

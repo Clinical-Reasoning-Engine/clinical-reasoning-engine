@@ -15,10 +15,10 @@ export function TestOrderPanel({ tests, locked }: { tests: TestItem[]; locked: b
   const count = attempt.testsOrdered.length;
 
   return (
-    <section id="orders" className="scroll-mt-48 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section id="orders" tabIndex={-1} aria-label="Order tests" className="scroll-mt-48 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-900">Order tests</h2>
-        <span className="text-xs text-slate-500">{count === 0 ? "None ordered yet" : `${count} ordered`}</span>
+        <span className="text-xs text-slate-600">{count === 0 ? "None ordered yet" : `${count} ordered`}</span>
       </div>
       <p className="text-xs text-slate-600">
         Press <span className="font-semibold">Order</span> to get a result. What you order becomes your work-up plan, so
@@ -35,23 +35,26 @@ export function TestOrderPanel({ tests, locked }: { tests: TestItem[]; locked: b
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900">{t.label}</p>
-                  <p className="text-xs text-slate-500">{t.detail}</p>
+                  <p className="text-xs text-slate-600">{t.detail}</p>
                 </div>
-                {ordered ? (
-                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                    ✓ Ordered
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => update((a) => orderTest(a, t.id))}
-                    disabled={locked}
-                    className="shrink-0 rounded-lg bg-blue-600 px-3 py-1 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
-                  >
-                    Order
-                  </button>
-                )}
+                {/* Stays a button once ordered (aria-disabled, not removed), so keyboard users keep their place. */}
+                <button
+                  onClick={() => !ordered && update((a) => orderTest(a, t.id))}
+                  disabled={locked && !ordered}
+                  aria-disabled={ordered}
+                  className={
+                    "shrink-0 rounded-lg font-semibold " +
+                    (ordered
+                      ? "cursor-default bg-emerald-50 px-2.5 py-1 text-xs text-emerald-800 ring-1 ring-emerald-200"
+                      : "bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700 disabled:opacity-40")
+                  }
+                >
+                  {ordered ? "✓ Ordered" : "Order"}
+                  <span className="sr-only"> {t.label}</span>
+                </button>
               </div>
-              {ordered && <TestResult test={t} />}
+              {/* Always here, so a screen reader reads the result out when it arrives. */}
+              <div role="status">{ordered && <TestResult test={t} />}</div>
             </li>
           );
         })}
@@ -74,7 +77,7 @@ export function LabReport({ rows }: { rows: LabRow[] }) {
   return (
     <table className="w-full text-xs">
       <thead>
-        <tr className="text-left text-slate-500">
+        <tr className="text-left text-slate-600">
           <th className="py-0.5 pr-2 font-medium">Test</th>
           <th className="py-0.5 pr-2 text-right font-medium">Result</th>
           <th className="py-0.5 pr-2 font-medium">Normal</th>
@@ -88,11 +91,12 @@ export function LabReport({ rows }: { rows: LabRow[] }) {
           <tr key={r.name} className={"border-t border-slate-100 " + (r.flag ? "text-red-700" : "text-slate-800")}>
             <td className="py-1 pr-2">{r.name}</td>
             <td className={"py-1 pr-2 text-right " + (r.flag ? "font-semibold" : "")}>
-              {r.value} <span className="text-slate-500">{r.unit}</span>
+              {r.value} <span className="text-slate-600">{r.unit}</span>
             </td>
-            <td className="py-1 pr-2 text-slate-500">{r.range}</td>
-            <td className="py-1 font-bold" aria-label={r.flag === "H" ? "high" : r.flag === "L" ? "low" : undefined}>
-              {r.flag ?? ""}
+            <td className="py-1 pr-2 text-slate-600">{r.range}</td>
+            <td className="py-1 font-bold">
+              {r.flag && <span aria-hidden="true">{r.flag}</span>}
+              {r.flag && <span className="sr-only">{r.flag === "H" ? "high" : "low"}</span>}
             </td>
           </tr>
         ))}

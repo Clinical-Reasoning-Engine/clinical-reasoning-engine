@@ -60,7 +60,7 @@ export function ChartDialog({ chart, patientLine }: { chart: VisibleChart; patie
                 Patient chart
               </h2>
               <p className="text-sm text-slate-600">{patientLine}</p>
-              <p className="text-xs text-slate-500">Last updated {chart.lastUpdated}</p>
+              <p className="text-xs text-slate-600">Last updated {chart.lastUpdated}</p>
             </div>
             <button
               onClick={() => dialog.current?.close()}
@@ -87,7 +87,7 @@ export function ChartDialog({ chart, patientLine }: { chart: VisibleChart; patie
               {chart.visits.map((v) => (
                 <li key={v.when + v.where} className="rounded-xl border border-slate-200 bg-white p-3">
                   <p className="font-medium text-slate-900">
-                    {v.where} <span className="text-slate-500">· {v.when}</span>
+                    {v.where} <span className="text-slate-600">· {v.when}</span>
                   </p>
                   <p className="text-slate-700">{v.note}</p>
                 </li>
@@ -98,7 +98,7 @@ export function ChartDialog({ chart, patientLine }: { chart: VisibleChart; patie
             <ul className="flex flex-col gap-1 text-sm text-slate-900">
               {chart.pastLabs.map((l) => (
                 <li key={l.when + l.results}>
-                  <span className="text-slate-500">{l.when}:</span> {l.results}
+                  <span className="text-slate-600">{l.when}:</span> {l.results}
                 </li>
               ))}
             </ul>

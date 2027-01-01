@@ -2,11 +2,16 @@
 // This server page looks up the case and hands only what the browser needs to
 // the client component (not the answer key, and not the big trajectory tree).
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getCase } from "@/services/cases";
 
 import { Workup } from "./workup";
+
+export async function generateMetadata({ params }: PageProps<"/diagnose/[caseId]/workup">): Promise<Metadata> {
+  return { title: `Work-up: ${getCase((await params).caseId)?.title} · Clinical Reasoning Engine` };
+}
 
 export default async function DiagnoseWorkupPage({ params }: PageProps<"/diagnose/[caseId]/workup">) {
   const { caseId } = await params;

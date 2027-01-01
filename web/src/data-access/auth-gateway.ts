@@ -19,6 +19,11 @@ export function watchGoogleUser(callback: (user: GoogleUser | null) => void): ()
   return onAuthStateChanged(auth, (u) => callback(u ? { uid: u.uid, displayName: u.displayName } : null));
 }
 
+/** Proof of who is signed in, for the server to check (id-token.ts). Null when signed out. Firebase renews it about every hour. */
+export async function currentIdToken(): Promise<string | null> {
+  return (await firebaseAuth()?.currentUser?.getIdToken()) ?? null;
+}
+
 export function signInWithGooglePopup(): Promise<void> {
   return inLayer("data", "auth-gateway.signIn", async () => {
     const auth = firebaseAuth();

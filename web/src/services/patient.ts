@@ -1,21 +1,25 @@
 // Service layer: the patient answers one history question. The AI patient
 // understands the question when an LLM key is set; the keyword patient takes
-// over when there is no key, or when the LLM is slow, down or rate limited.
+// over when there is no key, when the LLM is slow, down or rate limited, and
+// when the student isn't signed in or has used up their share of AI answers.
 //
 // Anyone can call the server action behind this directly, so the input is
 // treated as untrusted, and the replies are only ever text from the case file.
 
 import { getDiagnoseCase } from "@/data-access/cases";
+import { checkAsker } from "@/data-access/id-token";
 import { callLLM, LLMError, llmFailureReason, llmReady } from "@/data-access/llm";
 import { isFollowUp, matchingMessage, matchingPrompt, matchingSchema, MAX_REPLIES, repliesFromMatch } from "@/domain/diagnose/ai-patient";
 import { EARLIER_QUESTIONS, type EarlierQuestion } from "@/domain/diagnose/attempt";
 import type { HistoryItem } from "@/domain/diagnose/case-types";
-import { askPatient, MAX_QUESTION_LENGTH, normalize, type PatientReply } from "@/domain/diagnose/history";
+import { createAskLimit } from "@/domain/diagnose/ask-limit";
+import { askPatient, MAX_QUESTION_LENGTH, normalize, type KeywordReason, type PatientReply } from "@/domain/diagnose/history";
 import { describeError, inLayer, tagError } from "@/shared/layer-error";
 
 /** by: who understood the question, so the chat can say when it's only the keyword patient. */
 export type PatientResponse =
-  | { ok: true; by: "ai" | "keywords"; replies: PatientReply[] }
+  | { ok: true; by: "ai"; replies: PatientReply[] }
+  | { ok: true; by: "keywords"; why: KeywordReason; replies: PatientReply[] }
   | { ok: false; reason: "unknown-case" | "bad-question" };
 
 // What the LLM answered, by case and question, so a repeated question gets the
@@ -28,6 +32,11 @@ function remember(key: string, answer: unknown) {
   if (remembered.size >= MAX_REMEMBERED) remembered.delete(remembered.keys().next().value!);
   remembered.set(key, answer);
 }
+
+// Each student's share of the AI answers. Kept in memory, so it is per server
+// instance and starts again after a deploy: enough to stop one person or script
+// from using up the free tier. Groq's own limit is the hard stop.
+const limit = createAskLimit({ perMinute: 8, perDay: 40 });
 
 let saidNoKey = false;
 
@@ -55,6 +64,7 @@ export function askCasePatient(
   question: string,
   offTopicCount: number,
   earlier: EarlierQuestion[] = [],
+  idToken: string | null = null,
 ): Promise<PatientResponse> {
   return inLayer("service", "patient.askCasePatient", async () => {
     const history = typeof caseId === "string" ? getDiagnoseCase(caseId)?.history : undefined;
@@ -63,7 +73,7 @@ export function askCasePatient(
       return { ok: false, reason: "bad-question" };
     }
     const count = Number.isSafeInteger(offTopicCount) && offTopicCount > 0 ? offTopicCount : 0;
-    const keywordResponse = (): PatientResponse => ({ ok: true, by: "keywords", replies: [askPatient(history, question, count)] });
+    const keywordResponse = (why: KeywordReason = "unavailable"): PatientResponse => ({ ok: true, by: "keywords", why, replies: [askPatient(history, question, count)] });
     // Nothing to read (e.g. "???"): don't spend an LLM call on it.
     const asked = normalize(question);
     if (!asked) return keywordResponse();
@@ -72,13 +82,18 @@ export function askCasePatient(
       return keywordResponse();
     }
 
+    const asker = await checkAsker(idToken);
+    if (!asker) return keywordResponse("signed-out");
+
     try {
       const before = checkEarlier(history, earlier);
       const onItsOwn = `${caseId}\n${asked}`;
       const inContext = `${onItsOwn}\n${JSON.stringify(before.map((e) => [normalize(e.question), e.itemIds]))}`;
+      const known = remembered.get(onItsOwn) ?? remembered.get(inContext);
+      // A remembered answer is free, so only new questions count.
+      if (!known && !limit.allow(asker)) return keywordResponse("too-many");
       const answer =
-        remembered.get(onItsOwn) ??
-        remembered.get(inContext) ??
+        known ??
         (await callLLM({ system: matchingPrompt(history), user: matchingMessage(question.trim(), before), schema: matchingSchema(history) }));
       const replies = repliesFromMatch(history, answer, count);
       if (!replies) throw new LLMError("bad-answer", "The LLM picked a history item this case doesn't have.");

@@ -19,7 +19,11 @@ import { stepHref } from "@/domain/diagnose/steps";
 import { askThePatient } from "./actions";
 
 function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const section = document.getElementById(id);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  section?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  // Move the keyboard there too, not just the view.
+  section?.focus({ preventScroll: true });
 }
 
 export function Workup({
@@ -89,7 +93,7 @@ export function Workup({
         </p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-5">
           <HistoryChat askAction={askThePatient} history={history} locked={locked} patientName={patientName} intro={chatIntro} />
           <HistoryTracker history={history} />
@@ -104,7 +108,7 @@ export function Workup({
         </aside>
       </div>
 
-      <section id="diagnosis-and-plan" className="scroll-mt-48 flex flex-col gap-3">
+      <section id="diagnosis-and-plan" tabIndex={-1} aria-label="Diagnosis and plan" className="scroll-mt-48 flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-slate-900">Diagnosis &amp; plan</h2>
         <DifferentialForm caseId={caseId} diagnoses={diagnoses} tests={tests} onGoToTests={() => scrollToId("orders")} />
       </section>

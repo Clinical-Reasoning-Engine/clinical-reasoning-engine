@@ -53,7 +53,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col">
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <section className="border-b border-slate-200 bg-gradient-to-b from-white to-blue-50/60">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 lg:py-20">
             <p className="text-sm font-semibold text-blue-700">For preclinical medical students</p>
@@ -107,7 +107,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-slate-200">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-600 sm:px-6">
           <p>
             <strong className="font-semibold text-slate-700">Educational simulation, not medical advice.</strong> No
             clinician has reviewed these cases yet.
@@ -122,6 +122,11 @@ export default function Home() {
               Open Database License
             </a>
             . Built by The Operators for COMP 490/L at CSU Northridge.
+          </p>
+          <p>
+            <Link className="underline" href="/privacy">
+              Privacy and accessibility
+            </Link>
           </p>
         </div>
       </footer>

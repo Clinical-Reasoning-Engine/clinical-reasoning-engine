@@ -44,7 +44,7 @@ export function PatientBanner({
         </span>
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-900">
-            {name} <span className="font-normal text-slate-500">· {patientLine}</span>
+            {name} <span className="font-normal text-slate-600">· {patientLine}</span>
           </p>
           <p className="truncate text-sm text-slate-600">{title}</p>
         </div>
@@ -63,8 +63,9 @@ export function PatientBanner({
               <span className="text-xs font-medium text-slate-600">{v.short}</span>
               <span className={`font-semibold tabular-nums ${tone.value}`}>{v.value}</span>
               {v.status !== "normal" && (
-                <span className={`text-xs font-bold ${tone.flag}`} aria-label={v.status}>
-                  {v.status === "high" ? "↑" : "↓"}
+                <span className={`text-xs font-bold ${tone.flag}`}>
+                  <span aria-hidden="true">{v.status === "high" ? "↑" : "↓"}</span>
+                  <span className="sr-only">{v.status}</span>
                 </span>
               )}
             </li>

@@ -11,7 +11,7 @@ export function StepNav({ caseId }: { caseId: string }) {
   const current = stepIndexForPath(usePathname(), caseId);
 
   return (
-    <ol className="flex items-center gap-1 text-sm" aria-label="Case progress">
+    <ol className="flex flex-wrap items-center gap-1 text-sm" aria-label="Case progress">
       {DIAGNOSE_STEPS.map((step, i) => {
         const state = i < current ? "done" : i === current ? "current" : "todo";
         return (
@@ -25,7 +25,7 @@ export function StepNav({ caseId }: { caseId: string }) {
                   ? "bg-blue-50 font-semibold text-blue-800 ring-1 ring-blue-300"
                   : state === "done"
                     ? "text-blue-700"
-                    : "text-slate-500")
+                    : "text-slate-600")
               }
             >
               <span

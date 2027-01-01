@@ -52,7 +52,7 @@ export default async function DiagnoseCaseLayout({ children, params }: LayoutPro
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
           <AttemptProvider caseId={caseId}>{children}</AttemptProvider>
         </main>
       </RequireAuth>
