@@ -41,6 +41,12 @@ Use it for work that needs a plan. For a typo or a one-line fix, just ask Claude
 
 To save usage, only the architect runs on Opus; the rest run on Sonnet. Change the `model:` line in an agent's file to try something else.
 
+## Learning machine learning
+
+`/train-model` is separate from tickets. You guess the result, the `ml-trainer` agent trains the model in `ml/` and writes a
+lesson, then Claude explains it, quizzes you and leaves you a small exercise. `/train-model quiz` repeats the last lesson's
+questions. Set up the dataset first: see `ml/README.md`.
+
 ## Keeping each other's Claude up to date
 
 We work at different times, so #ai-context in Slack is the shared notebook.

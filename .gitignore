@@ -41,3 +41,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# ml/ results (the dataset in ml/data/ is covered by data/ above)
+ml/out/

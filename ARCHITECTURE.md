@@ -48,6 +48,7 @@ For attacks, limits and what could cost money, see [docs/security.md](docs/secur
 | `UI build` | UI | the Next.js build (`npm run build`) |
 | `User tests (E2E)` | whole app | a robot browser playing cases (`web/e2e/`). The report artifact has screenshots and a trace of the failing step. |
 | `Engine (Python)` | Manage-mode engine | `engine/` |
+| `ml-checks` | model training (not in the app) | `ml/` |
 
 **At runtime**, errors from the service and data layers are `LayerError`s (`src/shared/layer-error.ts`). They log one line that starts with the layer where the problem began and lists the steps it passed through:
 
