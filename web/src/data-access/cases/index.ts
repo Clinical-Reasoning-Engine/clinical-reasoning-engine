@@ -39,7 +39,8 @@ const CASES: Record<DiagnoseCaseId, DiagnoseCase> = {
 
 /** The case for this id, or null if there is no such case. */
 export function getDiagnoseCase(id: string): DiagnoseCase | null {
-  return (CASES as Record<string, DiagnoseCase>)[id] ?? null;
+  // Only our own ids: a plain lookup would also find built-in names such as "constructor".
+  return Object.hasOwn(CASES, id) ? CASES[id as DiagnoseCaseId] : null;
 }
 
 /** Every case, in the order of DIAGNOSE_CASE_IDS. */

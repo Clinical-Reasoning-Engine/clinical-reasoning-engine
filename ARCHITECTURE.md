@@ -32,6 +32,8 @@ The web app (`web/src/`) is split into **layers**. (The data layer's folder is `
 
 These rules are **enforced**: `npm run lint` fails on a wrong-way import, with a message naming the rule. Test files are exempt (a domain test may grade a real case as a fixture).
 
+For attacks, limits and what could cost money, see [docs/security.md](docs/security.md).
+
 ## Where to look when something fails
 
 **In CI**, every layer is its own check on the pull request, so the red check tells you the layer:
