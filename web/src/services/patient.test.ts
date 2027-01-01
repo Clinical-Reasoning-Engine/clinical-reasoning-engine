@@ -9,6 +9,10 @@ import { MAX_QUESTION_LENGTH, OFF_TOPIC_REPLIES } from "@/domain/diagnose/histor
 const CASE = "chest-pressure-at-work";
 const answerOf = (id: string) => getDiagnoseCase(CASE)!.history.find((h) => h.id === id)!.answer;
 
+// Who is asking. Checking real tokens is tested in data-access/id-token.test.ts.
+const checkAsker = vi.hoisted(() => vi.fn<(idToken: unknown) => Promise<string | null>>());
+vi.mock("@/data-access/id-token", () => ({ checkAsker }));
+
 const groq = vi.fn<typeof fetch>();
 const groqAnswers = (meaning: string | null, ids: string[]) =>
   groq.mockImplementation(async (_url, init) => {
@@ -44,6 +48,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", groq);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   groq.mockReset();
+  checkAsker.mockReset().mockResolvedValue("student-1");
   vi.resetModules();
   ({ askCasePatient } = await import("./patient"));
 });
@@ -97,6 +102,26 @@ describe("who answered", () => {
     expect(await askCasePatient(CASE, "Any cardiac history?", 0)).toMatchObject({ ok: true, by: "ai" });
     groq.mockImplementation(async () => new Response("slow down", { status: 429 }));
     expect(await askCasePatient(CASE, "Do you smoke?", 0)).toMatchObject({ ok: true, by: "keywords" });
+  });
+});
+
+describe("sharing the free tier", () => {
+  it("doesn't send a question to the LLM for someone who isn't signed in", async () => {
+    checkAsker.mockResolvedValue(null);
+    expect(await askCasePatient(CASE, "Do you smoke?", 0, [], "made-up token")).toMatchObject({ by: "keywords", why: "signed-out" });
+    expect(checkAsker).toHaveBeenCalledWith("made-up token");
+    expect(groq).not.toHaveBeenCalled();
+  });
+
+  it("gives a student the keyword patient after 8 new questions in a minute, without affecting others", async () => {
+    groqPicks("pmh");
+    for (let i = 0; i < 8; i++) expect(await askCasePatient(CASE, `Question ${i}?`, 0)).toMatchObject({ by: "ai" });
+    expect(await askCasePatient(CASE, "Do you smoke?", 0)).toMatchObject({ by: "keywords", why: "too-many" });
+    // A remembered question is free.
+    expect(await askCasePatient(CASE, "Question 1?", 0)).toMatchObject({ by: "ai" });
+    expect(groq).toHaveBeenCalledTimes(8);
+    checkAsker.mockResolvedValue("student-2");
+    expect(await askCasePatient(CASE, "Do you smoke?", 0)).toMatchObject({ by: "ai" });
   });
 });
 

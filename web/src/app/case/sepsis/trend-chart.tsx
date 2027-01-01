@@ -29,8 +29,11 @@ export function TrendChart({ metric, series }: { metric: Metric; series: Series[
   const ticks: number[] = [];
   for (let v = lo; v <= hi; v += step) ticks.push(v);
 
+  // The same numbers in words, for people who can't see the chart.
+  const spoken = series.map((s) => `${s.label}: ${s.values.map((v, h) => `hour ${h}, ${Math.round(v[metric])}`).join("; ")}`).join(". ");
+
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${TITLES[metric]} by hour`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${TITLES[metric]} by hour. ${spoken}.${goal === null ? "" : ` Goal: ${goal}.`}`}>
       <text x={PAD.left} y={14} fontSize="12" fontWeight="600" fill="#334155">
         {TITLES[metric]}
       </text>

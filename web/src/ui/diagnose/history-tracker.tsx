@@ -29,7 +29,7 @@ export function HistoryTracker({ history }: { history: HistoryItem[] }) {
           />
           <span>
             Practice mode: show the full checklist
-            {attempt.usedPracticeMode && <span className="block text-slate-500">Results will note that you used it.</span>}
+            {attempt.usedPracticeMode && <span className="block text-slate-600">Results will note that you used it.</span>}
           </span>
         </label>
       </div>
@@ -41,13 +41,13 @@ export function HistoryTracker({ history }: { history: HistoryItem[] }) {
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="text-xs font-medium text-slate-700">{CATEGORY_LABELS[g.category]}</h3>
               {practice && (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-600">
                   {done}/{g.items.length}
                 </span>
               )}
             </div>
             {g.items.length === 0 ? (
-              <p className="text-xs text-slate-400">Nothing yet</p>
+              <p className="text-xs text-slate-600">Nothing yet</p>
             ) : (
               <ul className="flex flex-wrap gap-1.5">
                 {g.items.map((i) => (
@@ -55,7 +55,7 @@ export function HistoryTracker({ history }: { history: HistoryItem[] }) {
                     key={i.id}
                     className={
                       "rounded-full border px-2 py-0.5 text-[11px] " +
-                      (i.asked ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-300 text-slate-500")
+                      (i.asked ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-300 text-slate-600")
                     }
                   >
                     {i.asked ? "✓ " : ""}

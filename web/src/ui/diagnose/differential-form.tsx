@@ -67,7 +67,7 @@ export function DifferentialForm({
               value={differentials[i]}
               onChange={(e) => setDifferentials((d) => d.map((v, j) => (j === i ? e.target.value : v)))}
               placeholder="Start typing or pick from the list"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500"
             />
           </label>
         ))}
@@ -78,7 +78,7 @@ export function DifferentialForm({
             onChange={(e) => setFindings(e.target.value)}
             rows={3}
             placeholder="History, vitals and results that point to your #1"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+            className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500"
           />
         </label>
       </fieldset>
@@ -107,7 +107,7 @@ export function DifferentialForm({
             value={planNote}
             onChange={(e) => setPlanNote(e.target.value)}
             rows={2}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none"
+            className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900"
           />
         </label>
       </fieldset>
@@ -130,7 +130,7 @@ export function DifferentialForm({
           >
             Submit and see results
           </button>
-          <p className="text-xs text-slate-500">Fill in all three differentials to submit. You can&apos;t change answers afterwards.</p>
+          <p className="text-xs text-slate-600">Fill in all three differentials to submit. You can&apos;t change answers afterwards.</p>
         </div>
       )}
       </div>

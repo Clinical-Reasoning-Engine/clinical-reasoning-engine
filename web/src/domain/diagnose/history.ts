@@ -4,6 +4,9 @@
 
 import type { HistoryCategory, HistoryItem } from "./case-types";
 
+/** Why the keyword patient answered instead of the AI. */
+export type KeywordReason = "unavailable" | "signed-out" | "too-many";
+
 export type PatientReply =
   | { matched: true; item: HistoryItem; speaker: HistoryItem["speaker"]; text: string }
   | { matched: false; speaker: "Patient"; text: string };

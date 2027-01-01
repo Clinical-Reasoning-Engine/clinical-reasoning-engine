@@ -3,12 +3,17 @@
 // whole case is synthetic); the Results page shows sources item by item.
 // Deliberately no diagnosis hints.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
 import { getCase, patientLine } from "@/services/cases";
 import { stepHref } from "@/domain/diagnose/steps";
+
+export async function generateMetadata({ params }: PageProps<"/diagnose/[caseId]">): Promise<Metadata> {
+  return { title: `Patient: ${getCase((await params).caseId)?.title} · Clinical Reasoning Engine` };
+}
 
 export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose/[caseId]">) {
   const { caseId } = await params;
@@ -31,14 +36,14 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
           </span>
         </div>
         <div className="flex flex-col gap-3">
-          <h1 className="text-sm font-medium text-slate-500">Chief complaint</h1>
+          <h1 className="text-sm font-medium text-slate-600">Chief complaint</h1>
           <blockquote className="border-l-4 border-blue-500 pl-4 text-2xl leading-snug text-slate-900">
             {chiefComplaint.text}
           </blockquote>
         </div>
         <div className="flex flex-col gap-1 text-slate-700">
           <p>{setting.text}</p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             {patient.name}, {patientLine(diagnoseCase)}
           </p>
         </div>
@@ -54,13 +59,13 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
             ranked differentials and a plan. The chart button is next to the patient&apos;s name at the top.
           </p>
         </div>
-        <p className="border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">{about}</p>
+        <p className="border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">{about}</p>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-semibold text-slate-900">Opening vitals</h2>
         <VitalsPanel values={openingVitals.values} bp={openingVitals.bp} />
-        <p className="text-xs text-slate-500">{openingVitals.note}</p>
+        <p className="text-xs text-slate-600">{openingVitals.note}</p>
       </section>
     </div>
   );

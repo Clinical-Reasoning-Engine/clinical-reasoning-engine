@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   CASE_TITLE,
@@ -49,16 +49,25 @@ export function CaseSimulator() {
   const [phase, setPhase] = useState<"case" | "commit" | "debrief">("case");
   const [diagnosis, setDiagnosis] = useState<string | null>(null);
 
+  const feedBox = useRef<HTMLDivElement>(null);
+
   const hour = actions.length;
   const placed = new Set([...log.flatMap((h) => h.orders), ...thisHour]);
   const pressorRunning = placed.has("norepinephrine");
   const vitalsPath = trajectory(data, actions);
   const now = vitalsPath[vitalsPath.length - 1];
+  // Keep the newest message in view.
+  useEffect(() => {
+    if (feedBox.current) feedBox.current.scrollTop = feedBox.current.scrollHeight;
+  }, [feed]);
+
   const lastMatches = hour > 0 ? nodeFor(data, actions).matches : [];
 
   function ask(id: string) {
     const q = QUESTIONS.find((x) => x.id === id)!;
     setAsked((a) => [...a, id]);
+    // The question's button disappears, so move the keyboard to the answer instead of losing its place.
+    feedBox.current?.focus();
     setFeed((f) => [...f, { who: "You", text: q.text }, { who: q.speaker, text: q.answer }]);
   }
 
@@ -100,7 +109,7 @@ export function CaseSimulator() {
         </header>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {VITAL_ROWS.map((v) => {
               const value = now[v.key];
               const status = classifyVital(value, v.range[0], v.range[1]);
@@ -110,7 +119,7 @@ export function CaseSimulator() {
                   <span className={`font-mono text-3xl font-semibold ${toneFor(status).value}`}>
                     {v.key === "temp_f" ? value.toFixed(1) : Math.round(value)}
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-600">
                     {v.unit}
                     {status !== "normal" && <span className="ml-1 font-semibold text-red-700">{status === "low" ? "LOW" : "HIGH"}</span>}
                   </span>
@@ -118,7 +127,7 @@ export function CaseSimulator() {
               );
             })}
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-4">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <TrendChart metric="map" series={[{ label: "You", values: vitalsPath, color: "#2563eb" }]} />
             <TrendChart metric="hr" series={[{ label: "You", values: vitalsPath, color: "#2563eb" }]} />
           </div>
@@ -131,7 +140,7 @@ export function CaseSimulator() {
               .filter(([name]) => name !== "lactate" || placed.has("lactate"))
               .map(([name, lab]) => (
                 <span key={name}>
-                  <span className="text-slate-500">{name.toUpperCase()}</span> {lab.value} {lab.unit}
+                  <span className="text-slate-600">{name.toUpperCase()}</span> {lab.value} {lab.unit}
                 </span>
               ))}
           </div>
@@ -162,13 +171,14 @@ export function CaseSimulator() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <h2 className="mb-2 text-sm font-semibold text-slate-800">Conversation</h2>
           <div
-            ref={(el) => {
-              if (el) el.scrollTop = el.scrollHeight;
-            }}
+            ref={feedBox}
+            role="log"
+            aria-label="Conversation"
+            tabIndex={0}
             className="flex max-h-72 flex-col gap-2 overflow-y-auto text-sm"
           >
             {feed.map((item, i) => (
-              <p key={i} className={item.who === "You" ? "text-blue-700" : item.who === "Monitor" ? "font-mono text-xs text-slate-500" : "text-slate-800"}>
+              <p key={i} className={item.who === "You" ? "text-blue-700" : item.who === "Monitor" ? "font-mono text-xs text-slate-600" : "text-slate-800"}>
                 <span className="font-semibold">{item.who}:</span> {item.text}
               </p>
             ))}
@@ -250,6 +260,10 @@ export function CaseSimulator() {
 }
 
 function Debrief({ actions, log, asked, diagnosis }: { actions: Action[]; log: HourLog[]; asked: string[]; diagnosis: string | null }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The debrief replaces the whole case, so start keyboard and screen reader users at its title.
+  useEffect(() => heading.current?.focus(), []);
+
   const vitalsPath = trajectory(data, actions);
   const checks = scoreDecisions(log, vitalsPath);
   const chosen = DIAGNOSES.find((d) => d.id === diagnosis);
@@ -265,7 +279,7 @@ function Debrief({ actions, log, asked, diagnosis }: { actions: Action[]; log: H
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
       <header>
         <p className="text-xs uppercase tracking-widest text-blue-700">Debrief</p>
-        <h1 className="text-3xl font-semibold text-slate-900">{chosen?.correct ? "Correct: septic shock from pneumonia" : `You chose: ${chosen?.label ?? "no diagnosis"}`}</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold text-slate-900">{chosen?.correct ? "Correct: septic shock from pneumonia" : `You chose: ${chosen?.label ?? "no diagnosis"}`}</h1>
         {!chosen?.correct && <p className="text-slate-700">The answer was septic shock from pneumonia: fever, productive cough, new confusion, low MAP and a high white count.</p>}
       </header>
 
@@ -303,13 +317,13 @@ function Debrief({ actions, log, asked, diagnosis }: { actions: Action[]; log: H
       <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <h2 className="mb-1 text-lg font-semibold text-slate-900">Your patient vs. the real patient</h2>
         <p className="mb-2 text-sm text-slate-600">Blue: your simulated course. Grey dashed: what actually happened to the real ICU patient this case is based on.</p>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {(["map", "hr"] as const).map((metric) => (
             <TrendChart
               key={metric}
               metric={metric}
               series={[
-                { label: "Real patient", values: real, color: "#94a3b8", dashed: true },
+                { label: "Real patient", values: real, color: "#64748b", dashed: true },
                 { label: "You", values: vitalsPath, color: "#2563eb" },
               ]}
             />

@@ -30,7 +30,7 @@ export function LoginForm() {
     }
   }
 
-  if (status === "loading") return <p className="text-sm text-slate-500">Checking sign-in…</p>;
+  if (status === "loading") return <p className="text-sm text-slate-600">Checking sign-in…</p>;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">

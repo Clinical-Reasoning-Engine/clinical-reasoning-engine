@@ -12,6 +12,7 @@ export async function askThePatient(
   question: string,
   offTopicCount: number,
   earlier: EarlierQuestion[],
+  idToken: string | null,
 ): Promise<PatientResponse> {
-  return askCasePatient(caseId, question, offTopicCount, earlier);
+  return askCasePatient(caseId, question, offTopicCount, earlier, idToken);
 }
