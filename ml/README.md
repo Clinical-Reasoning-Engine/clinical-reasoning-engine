@@ -28,6 +28,7 @@ python train.py --made-up          # try it now
 python train.py                    # the real dataset, 50,000 training patients
 python train.py --patients 200000  # more patients: slower, maybe better
 python train.py --final            # the test set. Once, at the very end.
+python daniel.py                   # what the model thinks of Daniel Ortiz after each answer
 ```
 
 The report is printed and saved in `ml/out/report.json`.
@@ -37,6 +38,7 @@ The report is printed and saved in `ml/out/report.json`.
 | `patients.py` | reads DDXPlus and turns each patient into a row of 0s and 1s |
 | `model.py` | naive Bayes by hand: training, predicting, and picking the best next question |
 | `train.py` | trains, compares with baselines, plays interviews, writes the report |
+| `daniel.py` | walks the model through Daniel Ortiz's answers, one question at a time |
 | `made_up.py` | invented patients for tests and practice |
 
 ## What it can't tell you
@@ -45,6 +47,8 @@ The report is printed and saved in `ml/out/report.json`.
   doesn't show that it works on real people.
 - **Aortic dissection and costochondritis aren't in the dataset.** The model can't suggest them, and dissection is a
   can't-miss diagnosis for chest pain. NSTEMI and STEMI are one class.
+- **Some of its "facts" are wrong.** In this data, two thirds of heart attack patients have HIV. See
+  `lessons/2026-12-31-first-real-run.md`.
 - **It has no exam, lab or ECG findings**, only symptoms and history.
 - For learning and research only. Never for real patients.
 

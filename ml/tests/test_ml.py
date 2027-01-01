@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import made_up  # noqa: E402
+from daniel import ANSWERS  # noqa: E402
 from model import DiagnosisModel  # noqa: E402
 from patients import age_band, load  # noqa: E402
 from train import run  # noqa: E402
@@ -92,6 +93,14 @@ def test_learns_something(folder):
     assert scores["our naive Bayes"]["top1"] > scores["always guess the most common"]["top1"] + 0.2
     some = report["only_some_questions_asked"]
     assert some["the model's best question"][3] > some["random questions"][3]
+
+
+def test_daniels_answers_are_well_formed():
+    """A finding must belong to the question it answers, and no question is answered twice."""
+    answers = [pair for _, learned in ANSWERS for pair in learned.items()]
+    assert len({question for question, _ in answers}) == len(answers)
+    for question, found in answers:
+        assert all(f.split("_@_")[0] == question for f in found)
 
 
 def test_final_uses_the_test_set(folder):

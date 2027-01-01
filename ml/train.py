@@ -126,7 +126,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, default=HERE / "data")
     parser.add_argument("--patients", type=int, default=50_000)
-    parser.add_argument("--interviews", type=int, default=300)
+    parser.add_argument("--interviews", type=int, default=1000)
     parser.add_argument("--made-up", action="store_true")
     parser.add_argument("--final", action="store_true")
     args = parser.parse_args()
