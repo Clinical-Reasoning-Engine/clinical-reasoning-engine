@@ -26,3 +26,9 @@ describe("gradeSubmittedAttempt", () => {
     expect(await gradeSubmittedAttempt("sepsis", "x".repeat(300_000))).toEqual({ ok: false, reason: "not-submitted" });
   });
 });
+
+it("doesn't mistake a built-in JavaScript name for a case", async () => {
+  for (const id of ["constructor", "__proto__", "toString"]) {
+    expect(await gradeSubmittedAttempt(id, "{}")).toEqual({ ok: false, reason: "unknown-case" });
+  }
+});
