@@ -1,7 +1,7 @@
 "use client";
 
-// The Work-up step, all on one page: the history chat and your history notes
-// on the left; vitals and test orders on the right, pinned while you scroll;
+// The Work-up step, all on one page: the history chat, the physical exam (if
+// the case has one) and your history notes on the left; vitals and test orders on the right, pinned while you scroll;
 // the diagnosis and plan form underneath. Nothing hides behind tabs, so the
 // vitals and the order panel stay in view while you take the history.
 
@@ -9,12 +9,16 @@ import { useRouter } from "next/navigation";
 
 import { useAttempt } from "@/ui/diagnose/attempt-provider";
 import { DifferentialForm } from "@/ui/diagnose/differential-form";
+import { ExamPanel } from "@/ui/diagnose/exam-panel";
 import { HistoryChat } from "@/ui/diagnose/history-chat";
 import { HistoryTracker } from "@/ui/diagnose/history-tracker";
 import { TestOrderPanel } from "@/ui/diagnose/test-order-panel";
 import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
-import type { DiagnosisOption, HistoryItem, TestItem, VitalKey } from "@/domain/diagnose/case-types";
+import type { DiagnosisOption, HistoryItem, Persona, TestItem, VitalKey } from "@/domain/diagnose/case-types";
+import { hasStarted } from "@/domain/diagnose/attempt";
 import { stepHref } from "@/domain/diagnose/steps";
+
+import type { VisibleExamItem } from "@/services/cases";
 
 import { askThePatient } from "./actions";
 
@@ -34,6 +38,8 @@ export function Workup({
   vitals,
   bp,
   history,
+  exam,
+  persona,
   tests,
   diagnoses,
 }: {
@@ -44,6 +50,9 @@ export function Workup({
   vitals: Record<VitalKey, number>;
   bp?: { systolic: number; diastolic: number };
   history: HistoryItem[];
+  /** Empty for cases without a physical exam. */
+  exam: VisibleExamItem[];
+  persona?: Persona;
   tests: TestItem[];
   diagnoses: DiagnosisOption[];
 }) {
@@ -57,7 +66,8 @@ export function Workup({
     router.push(stepHref(caseId, "intro"));
   }
   const locked = attempt.submission !== null;
-  const started = attempt.asked.length > 0 || attempt.testsOrdered.length > 0 || locked;
+  const started = hasStarted(attempt);
+  const steps = ["Take a history", ...(exam.length > 0 ? ["Examine the patient"] : []), "Order tests", "Give your diagnosis and plan below"];
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,7 +76,7 @@ export function Workup({
           <h1 className="text-lg font-semibold text-slate-900">Work-up</h1>
           <p className="sr-only">{title}</p>
           <p className="text-sm text-slate-600">
-            1. Take a history &nbsp;·&nbsp; 2. Order tests &nbsp;·&nbsp; 3. Give your diagnosis and plan below
+            {steps.map((s, i) => `${i + 1}. ${s}`).join("  ·  ")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -95,7 +105,8 @@ export function Workup({
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-5">
-          <HistoryChat askAction={askThePatient} history={history} locked={locked} patientName={patientName} intro={chatIntro} />
+          <HistoryChat askAction={askThePatient} history={history} locked={locked} patientName={patientName} intro={chatIntro} persona={persona} />
+          {exam.length > 0 && <ExamPanel items={exam} locked={locked} />}
           <HistoryTracker history={history} />
         </div>
         {/* Pinned under the header on large screens, with its own scroll, so vitals and orders never leave view. */}

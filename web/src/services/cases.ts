@@ -3,8 +3,9 @@
 // for the screens. Server-side only for anything that returns a full case.
 
 import { allDiagnoseCases, getDiagnoseCase } from "@/data-access/cases";
-import type { CaseOrigin, CaseStation, CaseSystem, DiagnoseCase, PatientChart } from "@/domain/diagnose/case-types";
-import { DIAGNOSE_CASE_IDS } from "@/domain/diagnose/steps";
+import type { CaseOrigin, CaseStation, CaseSystem, DiagnoseCase, ExamItem, HistoryItem, PatientChart, PortraitId } from "@/domain/diagnose/case-types";
+import { withoutFeedback } from "@/domain/diagnose/history";
+import { DIAGNOSE_CASE_IDS, FEATURED_CASE_ID } from "@/domain/diagnose/steps";
 
 export type { DiagnoseCase };
 
@@ -46,6 +47,25 @@ export function listCaseSummaries(): CaseSummary[] {
     origin: c.origin,
     patientLine: patientLine(c),
   }));
+}
+
+/** The patient the home page opens with, and the one we show in demos. */
+export function featuredPatient() {
+  const c = getDiagnoseCase(FEATURED_CASE_ID)!;
+  const portrait: PortraitId | null = c.persona?.portrait ?? null;
+  return { caseId: c.id, name: c.patient.name, patientLine: patientLine(c), place: c.place, says: c.chiefComplaint.text, portrait };
+}
+
+/** The history the browser needs for the notes and the keyword patient, without the feedback. */
+export function historyForStudent(c: DiagnoseCase): HistoryItem[] {
+  return c.history.map(withoutFeedback);
+}
+
+export type VisibleExamItem = Omit<ExamItem, "key" | "why">;
+
+/** The exam as the student sees it: what they can do and what they find, not which ones matter. */
+export function examForStudent(c: DiagnoseCase): VisibleExamItem[] {
+  return (c.exam?.items ?? []).map(({ id, region, label, finding, source }) => ({ id, region, label, finding, source }));
 }
 
 /**

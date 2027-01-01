@@ -19,13 +19,13 @@ describe("matchingPrompt", () => {
   });
 });
 
-describe("greetings", () => {
-  it.each(allDiagnoseCases().map((c) => [c.id, c] as const))("are offered without their text, which can mention the complaint: %s", (_id, c) => {
+describe("greetings and other talk that isn't history", () => {
+  it.each(allDiagnoseCases().map((c) => [c.id, c] as const))("is offered without its text, which can mention the complaint: %s", (_id, c) => {
     const prompt = matchingPrompt(c.history);
     const greetings = c.history.filter((h) => h.category === "intro");
     expect(greetings.length).toBeGreaterThan(0);
     for (const g of greetings) {
-      expect(prompt).toContain(`${g.id} | ${g.label} | (only for hello`);
+      expect(prompt).toContain(`${g.id} | ${g.label} | ${g.aiHint ?? "(only for hello"}`);
       expect(prompt).not.toContain(g.answer);
     }
   });

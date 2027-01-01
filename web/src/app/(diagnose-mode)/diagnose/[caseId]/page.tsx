@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Portrait } from "@/ui/diagnose/portrait";
 import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
 import { getCase, patientLine } from "@/services/cases";
 import { stepHref } from "@/domain/diagnose/steps";
@@ -19,7 +20,7 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
   const { caseId } = await params;
   const diagnoseCase = getCase(caseId);
   if (!diagnoseCase) notFound();
-  const { patient, chiefComplaint, setting, openingVitals, place, origin, about } = diagnoseCase;
+  const { patient, chiefComplaint, setting, openingVitals, place, origin, about, persona, exam } = diagnoseCase;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -35,11 +36,20 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
             {origin === "real-record" ? "Based on a real record" : "Synthetic case"}
           </span>
         </div>
-        <div className="flex flex-col gap-3">
-          <h1 className="text-sm font-medium text-slate-600">Chief complaint</h1>
-          <blockquote className="border-l-4 border-blue-500 pl-4 text-2xl leading-snug text-slate-900">
-            {chiefComplaint.text}
-          </blockquote>
+        <div className="flex flex-wrap items-center gap-5">
+          {persona && (
+            <Portrait
+              id={persona.portrait}
+              label={`Drawing of ${patient.name}, ${persona.looks.worried}`}
+              className="size-32 shrink-0 rounded-2xl"
+            />
+          )}
+          <div className="flex min-w-0 flex-1 basis-60 flex-col gap-3">
+            <h1 className="text-sm font-medium text-slate-600">Chief complaint</h1>
+            <blockquote className="border-l-4 border-blue-500 pl-4 text-2xl leading-snug text-slate-900">
+              {chiefComplaint.text}
+            </blockquote>
+          </div>
         </div>
         <div className="flex flex-col gap-1 text-slate-700">
           <p>{setting.text}</p>
@@ -55,8 +65,8 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
             Start the work-up
           </Link>
           <p className="text-sm text-slate-600">
-            On the next page you&apos;ll talk to the patient, order tests from the panel beside the chat, then give three
-            ranked differentials and a plan. The chart button is next to the patient&apos;s name at the top.
+            On the next page you&apos;ll talk to the patient{exam && ", do a physical exam"}, order tests from the panel beside
+            the chat, then give three ranked differentials and a plan. The chart button is next to the patient&apos;s name at the top.
           </p>
         </div>
         <p className="border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">{about}</p>

@@ -96,6 +96,18 @@ describe("the AI patient", () => {
   });
 });
 
+describe("what reaches the browser", () => {
+  it("leaves out why a question matters, from both patients", async () => {
+    groqPicks("legs");
+    for (const key of ["test-key", ""]) {
+      vi.stubEnv("GROQ_API_KEY", key);
+      const sentBack = JSON.stringify(await askCasePatient(CASE, "Any leg swelling?", 0));
+      expect(sentBack).toContain("No swelling in my legs.");
+      expect(sentBack).not.toContain("pulmonary embolism");
+    }
+  });
+});
+
 describe("who answered", () => {
   it("is part of the response, so the chat can say when the AI isn't available", async () => {
     groqPicks("pmh");

@@ -13,7 +13,7 @@ import { isFollowUp, matchingMessage, matchingPrompt, matchingSchema, MAX_REPLIE
 import { EARLIER_QUESTIONS, type EarlierQuestion } from "@/domain/diagnose/attempt";
 import type { HistoryItem } from "@/domain/diagnose/case-types";
 import { createAskLimit } from "@/domain/diagnose/ask-limit";
-import { askPatient, MAX_QUESTION_LENGTH, normalize, type KeywordReason, type PatientReply } from "@/domain/diagnose/history";
+import { askPatient, MAX_QUESTION_LENGTH, normalize, withoutFeedback, type KeywordReason, type PatientReply } from "@/domain/diagnose/history";
 import { describeError, inLayer, tagError } from "@/shared/layer-error";
 
 /** by: who understood the question, so the chat can say when it's only the keyword patient. */
@@ -73,7 +73,14 @@ export function askCasePatient(
       return { ok: false, reason: "bad-question" };
     }
     const count = Number.isSafeInteger(offTopicCount) && offTopicCount > 0 ? offTopicCount : 0;
-    const keywordResponse = (why: KeywordReason = "unavailable"): PatientResponse => ({ ok: true, by: "keywords", why, replies: [askPatient(history, question, count)] });
+    // The replies go to the browser, so the feedback stays behind.
+    const forStudent = (replies: PatientReply[]) => replies.map((r) => (r.matched ? { ...r, item: withoutFeedback(r.item) } : r));
+    const keywordResponse = (why: KeywordReason = "unavailable"): PatientResponse => ({
+      ok: true,
+      by: "keywords",
+      why,
+      replies: forStudent([askPatient(history, question, count)]),
+    });
     // Nothing to read (e.g. "???"): don't spend an LLM call on it.
     const asked = normalize(question);
     if (!asked) return keywordResponse();
@@ -98,7 +105,7 @@ export function askCasePatient(
       const replies = repliesFromMatch(history, answer, count);
       if (!replies) throw new LLMError("bad-answer", "The LLM picked a history item this case doesn't have.");
       remember(isFollowUp(question, answer) ? inContext : onItsOwn, answer);
-      return { ok: true, by: "ai", replies };
+      return { ok: true, by: "ai", replies: forStudent(replies) };
     } catch (error) {
       const line = describeError(tagError("service", "patient.askCasePatient", error));
       console.warn(`AI patient unavailable (${llmFailureReason(error)}), using the keyword patient: ${line}`);

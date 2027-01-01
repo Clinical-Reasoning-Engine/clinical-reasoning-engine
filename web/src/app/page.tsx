@@ -3,8 +3,9 @@
 
 import Link from "next/link";
 
+import { Portrait } from "@/ui/diagnose/portrait";
 import { CaseLibrary } from "@/ui/home/case-library";
-import { listCaseSummaries } from "@/services/cases";
+import { featuredPatient, listCaseSummaries } from "@/services/cases";
 import { GRADE_WEIGHTS } from "@/domain/diagnose/grade";
 
 const STEPS = [
@@ -28,6 +29,7 @@ const STEPS = [
 
 export default function Home() {
   const cases = listCaseSummaries();
+  const featured = featuredPatient();
 
   return (
     <div className="flex flex-1 flex-col">
@@ -55,23 +57,49 @@ export default function Home() {
 
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <section className="border-b border-slate-200 bg-gradient-to-b from-white to-blue-50/60">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700">For preclinical medical students</p>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-slate-900 sm:text-5xl">
-              Practice diagnosing patients before you meet real ones.
-            </h1>
-            <p className="max-w-2xl text-lg text-slate-700">
-              Talk to a virtual patient in your own words, order tests, commit to a ranked differential and a work-up
-              plan, and get graded feedback that explains what you missed and why it matters.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="#cases" className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-700">
-                Browse {cases.length} cases
-              </a>
-              <a href="#how" className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:border-slate-400">
-                How a case works
-              </a>
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-20">
+            <div className="flex flex-col gap-6">
+              <p className="text-sm font-semibold text-blue-700">For preclinical medical students</p>
+              <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-slate-900 sm:text-5xl">
+                Practice diagnosing patients before you meet real ones.
+              </h1>
+              <p className="max-w-2xl text-lg text-slate-700">
+                Talk to a virtual patient in your own words, order tests, commit to a ranked differential and a work-up
+                plan, and get graded feedback that explains what you missed and why it matters.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a href="#cases" className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:border-slate-400">
+                  Browse {cases.length} cases
+                </a>
+                <a href="#how" className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:border-slate-400">
+                  How a case works
+                </a>
+              </div>
             </div>
+
+            {/* The one patient we go deep on, and the one we show in demos. */}
+            <section aria-labelledby="featured" className="flex flex-col gap-4 rounded-3xl border border-blue-200 bg-white p-6 shadow-md">
+              <div className="flex items-center gap-4">
+                {featured.portrait && <Portrait id={featured.portrait} className="size-24 shrink-0 rounded-2xl" />}
+                <div>
+                  <p className="text-sm font-semibold text-blue-700">Start here</p>
+                  <h2 id="featured" className="text-2xl font-semibold text-slate-900">
+                    Meet {featured.name}
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    {featured.patientLine} · {featured.place}
+                  </p>
+                </div>
+              </div>
+              <p className="text-lg leading-snug text-slate-900">{featured.says}</p>
+              <p className="text-sm text-slate-600">Take the history, do the physical exam, order tests, then commit to a diagnosis.</p>
+              <Link
+                href={`/diagnose/${featured.caseId}`}
+                className="self-start rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-700"
+              >
+                See {featured.name.split(" ")[0]} now
+              </Link>
+            </section>
           </div>
         </section>
 

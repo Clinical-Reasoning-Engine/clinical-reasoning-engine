@@ -4,9 +4,8 @@
 // plan (MVP-6). The plan is the set of tests ordered in the Order tests panel.
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { canSubmit } from "@/domain/diagnose/attempt";
+import { canSubmit, type Draft } from "@/domain/diagnose/attempt";
 import type { DiagnosisOption, TestItem } from "@/domain/diagnose/case-types";
 import { stepHref } from "@/domain/diagnose/steps";
 
@@ -28,9 +27,9 @@ export function DifferentialForm({
   const { attempt, update } = useAttempt();
   const router = useRouter();
   const saved = attempt.submission;
-  const [differentials, setDifferentials] = useState<string[]>(saved?.differentials ?? ["", "", ""]);
-  const [findings, setFindings] = useState(saved?.supportingFindings ?? "");
-  const [planNote, setPlanNote] = useState(saved?.planNote ?? "");
+  // Kept in the attempt while typing, so a page refresh doesn't lose it.
+  const { differentials, supportingFindings: findings, planNote } = saved ?? attempt.draft;
+  const edit = (change: Partial<Draft>) => update((a) => ({ ...a, draft: { ...a.draft, ...change } }));
   const ordered = tests.filter((t) => attempt.testsOrdered.includes(t.id));
   const locked = saved !== null;
 
@@ -65,7 +64,7 @@ export function DifferentialForm({
             <input
               list="diagnosis-options"
               value={differentials[i]}
-              onChange={(e) => setDifferentials((d) => d.map((v, j) => (j === i ? e.target.value : v)))}
+              onChange={(e) => edit({ differentials: differentials.map((v, j) => (j === i ? e.target.value : v)) as Draft["differentials"] })}
               placeholder="Start typing or pick from the list"
               className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500"
             />
@@ -75,7 +74,7 @@ export function DifferentialForm({
           Findings that support #1
           <textarea
             value={findings}
-            onChange={(e) => setFindings(e.target.value)}
+            onChange={(e) => edit({ supportingFindings: e.target.value })}
             rows={3}
             placeholder="History, vitals and results that point to your #1"
             className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500"
@@ -105,7 +104,7 @@ export function DifferentialForm({
           Anything else in your plan? (optional, not scored yet)
           <textarea
             value={planNote}
-            onChange={(e) => setPlanNote(e.target.value)}
+            onChange={(e) => edit({ planNote: e.target.value })}
             rows={2}
             className="rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900"
           />

@@ -24,6 +24,9 @@ export const DIAGNOSE_CASE_IDS = [
 ] as const;
 export type DiagnoseCaseId = (typeof DIAGNOSE_CASE_IDS)[number];
 
+/** The one patient the home page opens with and we go deep on. Change it here. */
+export const FEATURED_CASE_ID: DiagnoseCaseId = "chest-pressure-at-work";
+
 export const DIAGNOSE_STEPS = [
   { id: "intro", label: "Patient", segment: "" },
   { id: "workup", label: "Work-up", segment: "/workup" },

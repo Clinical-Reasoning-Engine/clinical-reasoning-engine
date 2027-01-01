@@ -110,6 +110,20 @@ it matched to the wrong topic. CI doesn't run it.
 pull request. We aim for WCAG 2.1 AA: `e2e/accessibility.spec.ts` runs axe-core on the main pages in CI. It finds only what a
 program can find, so also try new screens with just the keyboard.
 
+#### The one patient we go deep on
+
+The home page opens with Daniel Ortiz (`FEATURED_CASE_ID` in `domain/diagnose/steps.ts`). His case file
+(`data-access/cases/synthetic/chest-pressure-at-work.ts`) has three things the other cases don't have yet. All are optional
+fields, so another case gets them by filling them in:
+
+- **Physical exam** (`exam`): the student picks a part of the body, then a maneuver, and gets the finding.
+- **Pertinent negatives** (`arguesAgainst` on a history item): a "no" that makes another diagnosis less likely.
+- **Persona** (`persona`, plus "intro" history items with `manner`): a portrait, feelings, reactions, and noticing when he's
+  asked twice. The rules are in `domain/diagnose/persona.ts`. Every word he says is still written in the case file: the AI
+  only picks which answer fits, so it can't invent a symptom.
+
+Results shows feedback on all three. **None of it changes the score.** That's for the team to decide.
+
 #### How grading works
 
 Grading is rule-based for now: no LLM is called for it. Everything is in `domain/diagnose/grade.ts`, and

@@ -7,7 +7,7 @@
 // It runs on the server (see results/actions.ts) because it reads the answer
 // key, which must never be sent to the browser before the student submits.
 
-import type { DiagnoseCase, Source } from "./case-types";
+import type { DiagnoseCase, ExamItem, Source } from "./case-types";
 import { CATEGORY_LABELS, normalize, termMatches } from "./history";
 import { askedItemIds, type Attempt } from "./attempt";
 
@@ -38,6 +38,8 @@ export type SlotVerdict =
   | "unrecognized" // text we couldn't match to any diagnosis
   | "duplicate"; // same diagnosis as an earlier slot
 
+export type ExamFeedback = { id: string; label: string; finding: string; why: string };
+
 export type GradeSection = { id: "history" | "differentials" | "plan"; label: string; score: number; max: number };
 
 export type GradeResult = {
@@ -63,6 +65,13 @@ export type GradeResult = {
     note: string;
   };
   chartChecks: { label: string; why: string; caught: boolean }[];
+  // The next three are feedback only: they don't change the score.
+  /** What the student did and skipped in the physical exam. Null when the case has none. */
+  exam: { done: ExamFeedback[]; missed: ExamFeedback[]; takeaway: string } | null;
+  /** Pertinent negatives: answers of "no" that make another diagnosis less likely. */
+  ruledOut: { label: string; answer: string; against: string; asked: boolean }[];
+  /** How the student talked to the patient. */
+  manner: { label: string; why: string; done: boolean }[];
   teachingPoints: string[];
   usedPracticeMode: boolean;
 };
@@ -105,7 +114,7 @@ function share(got: number, outOf: number, max: number): number {
 }
 
 export async function gradeWithRules(diagnoseCase: DiagnoseCase, attempt: Attempt): Promise<GradeResult> {
-  const { history, tests, diagnoses, answerKey, chart } = diagnoseCase;
+  const { history, exam, tests, diagnoses, answerKey, chart } = diagnoseCase;
   const submission = attempt.submission;
   if (!submission) throw new Error("Can't grade an attempt that hasn't been submitted.");
 
@@ -159,6 +168,10 @@ export async function gradeWithRules(diagnoseCase: DiagnoseCase, attempt: Attemp
   const extra = attempt.testsOrdered.filter((id) => !inPlan.has(id)).map((id) => ({ testId: id, label: testLabel(id) }));
   const planScore = share(planOrdered.length, planItems.length, GRADE_WEIGHTS.plan);
 
+  // Physical exam: everything the student did, and the key maneuvers they skipped.
+  const examined = new Set(attempt.examined);
+  const examFeedback = (items: ExamItem[]) => items.map(({ id, label, finding, why }) => ({ id, label, finding, why: why ?? "" }));
+
   const sections: GradeSection[] = [
     { id: "history", label: "History", score: historyScore, max: GRADE_WEIGHTS.history },
     { id: "differentials", label: "Differentials", score: differentialScore, max: GRADE_WEIGHTS.differentials },
@@ -186,6 +199,17 @@ export async function gradeWithRules(diagnoseCase: DiagnoseCase, attempt: Attemp
     },
     plan: { ordered: planOrdered, missed: planMissed, extra, note: submission.planNote },
     chartChecks: chart.gaps.map((g) => ({ label: g.label, why: g.why, caught: asked.has(g.historyItemId) })),
+    exam: exam
+      ? {
+          done: examFeedback(exam.items.filter((e) => examined.has(e.id))),
+          missed: examFeedback(exam.items.filter((e) => e.key && !examined.has(e.id))),
+          takeaway: exam.takeaway,
+        }
+      : null,
+    ruledOut: history.flatMap((h) =>
+      h.arguesAgainst ? [{ label: h.label, answer: h.answer, against: h.arguesAgainst, asked: asked.has(h.id) }] : [],
+    ),
+    manner: history.flatMap((h) => (h.manner ? [{ ...h.manner, done: asked.has(h.id) }] : [])),
     teachingPoints: answerKey.teachingPoints,
     usedPracticeMode: attempt.usedPracticeMode,
   };

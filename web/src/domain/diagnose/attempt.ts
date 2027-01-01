@@ -27,10 +27,18 @@ export type Submission = {
   submittedAt: string;
 };
 
+/** What is typed in the diagnosis form so far, so a page refresh doesn't lose it. */
+export type Draft = { differentials: [string, string, string]; supportingFindings: string; planNote: string };
+
+const EMPTY_DRAFT: Draft = { differentials: ["", "", ""], supportingFindings: "", planNote: "" };
+
 export type Attempt = {
   caseId: string;
   asked: AskedQuestion[];
+  /** Ids of the exam maneuvers done. */
+  examined: string[];
   testsOrdered: string[];
+  draft: Draft;
   submission: Submission | null;
   /** Practice mode shows the full history checklist (hints). */
   practiceMode: boolean;
@@ -39,7 +47,7 @@ export type Attempt = {
 };
 
 export function emptyAttempt(caseId: string): Attempt {
-  return { caseId, asked: [], testsOrdered: [], submission: null, practiceMode: false, usedPracticeMode: false };
+  return { caseId, asked: [], examined: [], testsOrdered: [], draft: EMPTY_DRAFT, submission: null, practiceMode: false, usedPracticeMode: false };
 }
 
 function itemIdsOf(asked: AskedQuestion): string[] {
@@ -65,6 +73,22 @@ export function offTopicCount(attempt: Attempt): number {
 export function orderTest(attempt: Attempt, testId: string): Attempt {
   if (attempt.testsOrdered.includes(testId)) return attempt;
   return { ...attempt, testsOrdered: [...attempt.testsOrdered, testId] };
+}
+
+/** Does one exam maneuver; doing it again changes nothing. */
+export function examine(attempt: Attempt, examId: string): Attempt {
+  if (attempt.examined.includes(examId)) return attempt;
+  return { ...attempt, examined: [...attempt.examined, examId] };
+}
+
+/** True once there is anything to lose by starting over. */
+export function hasStarted(attempt: Attempt): boolean {
+  const { differentials, supportingFindings, planNote } = attempt.draft;
+  return (
+    attempt.asked.length + attempt.examined.length + attempt.testsOrdered.length > 0 ||
+    attempt.submission !== null ||
+    [...differentials, supportingFindings, planNote].some((text) => text.trim() !== "")
+  );
 }
 
 /** Turns practice mode on or off. Turning it on is remembered for Results. */
@@ -98,16 +122,23 @@ function parseReplies(values: unknown[]): AskedQuestion["replies"] {
   });
 }
 
-function parseSubmission(value: unknown): Submission | null {
+function parseDraft(value: unknown): Draft | null {
   if (!value || typeof value !== "object") return null;
-  const { differentials, supportingFindings, planNote, submittedAt } = value as Record<string, unknown>;
+  const { differentials, supportingFindings, planNote } = value as Record<string, unknown>;
   if (!Array.isArray(differentials) || differentials.length !== 3 || !differentials.every(isString)) return null;
   return {
     differentials: [differentials[0], differentials[1], differentials[2]],
     supportingFindings: isString(supportingFindings) ? supportingFindings : "",
     planNote: isString(planNote) ? planNote : "",
-    submittedAt: isString(submittedAt) ? submittedAt : "",
   };
+}
+
+/** A submission is a draft with the time it was handed in. */
+function parseSubmission(value: unknown): Submission | null {
+  const draft = parseDraft(value);
+  if (!draft) return null;
+  const { submittedAt } = value as Record<string, unknown>;
+  return { ...draft, submittedAt: isString(submittedAt) ? submittedAt : "" };
 }
 
 /**
@@ -125,7 +156,10 @@ export function parseAttempt(raw: string | null, caseId: string): Attempt {
     return {
       caseId,
       asked: parseAsked(value.asked),
+      // Attempts saved before these existed don't have them.
+      examined: Array.isArray(value.examined) ? [...new Set(value.examined.filter(isString))] : [],
       testsOrdered: [...new Set(value.testsOrdered.filter(isString))],
+      draft: parseDraft(value.draft) ?? EMPTY_DRAFT,
       submission: parseSubmission(value.submission),
       practiceMode: value.practiceMode === true,
       usedPracticeMode: value.usedPracticeMode === true,
