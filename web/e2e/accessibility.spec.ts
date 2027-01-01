@@ -18,7 +18,7 @@ async function expectNoProblems(page: Page) {
 }
 
 test.describe("accessibility", () => {
-  for (const path of ["/", "/login", "/privacy"]) {
+  for (const path of ["/", "/login", "/privacy", "/terms"]) {
     test(`${path} has no problems axe can find`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -93,7 +93,7 @@ test.describe("accessibility", () => {
   test("nothing needs sideways scrolling at 320 px", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await signInAsGuest(page, `${CASE}/workup`);
-    for (const path of [`${CASE}/workup`, CASE, "/", "/login", "/privacy", "/case/sepsis"]) {
+    for (const path of [`${CASE}/workup`, CASE, "/", "/login", "/privacy", "/terms", "/case/sepsis"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

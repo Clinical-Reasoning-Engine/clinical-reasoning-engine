@@ -36,6 +36,9 @@ export default function SepsisCasePage() {
         . The patient story and replies are written by the team.{" "}
         <Link className="underline" href="/privacy">
           Privacy and accessibility
+        </Link>{" "}
+        · <Link className="underline" href="/terms">
+          Terms
         </Link>
       </footer>
     </div>

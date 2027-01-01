@@ -64,6 +64,10 @@ export default function PrivacyPage() {
             <strong>Your work in progress.</strong> Questions, tests and answers for the case you&apos;re on stay in your
             browser tab until you close it. They are sent to our server to be graded, and only the results above are saved.
           </li>
+          <li>
+            <strong>Staying signed in.</strong> Firebase keeps your sign-in in this browser&apos;s storage until you sign out.
+            We only use browser storage for this and your work in progress, never for ads or tracking.
+          </li>
         </ul>
       </Section>
 
