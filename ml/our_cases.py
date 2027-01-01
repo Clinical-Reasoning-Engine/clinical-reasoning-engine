@@ -388,13 +388,13 @@ CASES = [
 ]
 
 
-def review_page(cases: list[Case] = CASES) -> str:
+def review_page(cases: list[Case] = CASES, title: str = "Our 10 test cases", source: str = "our_cases.py") -> str:
     lines = [
-        "# Our 10 test cases, for a medical reviewer",
+        f"# {title}, for a medical reviewer",
         "",
         "**Not medically reviewed yet.** Made-up patients, written by Claude for the team. For testing a student",
         "project's model, never for real patients and never for training the model.",
-        "`python our_cases.py` makes this page; change `our_cases.py`, not this.",
+        f"`python {source}` makes this page; change `{source}`, not this.",
         "",
         "For each patient, please check: **does the diagnosis fit the answers best, and is anything unrealistic?**",
     ]

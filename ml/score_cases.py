@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 from scipy import sparse
 
+import labs
 from model import DiagnosisModel
 from our_cases import CASES, Case
 from patients import VALUE, age_band, load
@@ -31,7 +32,9 @@ def to_row(case: Case, findings: list[str]) -> tuple[sparse.csr_matrix, list[str
     return sparse.csr_matrix(row), [f for f in has if f not in column]
 
 
-def score(model: DiagnosisModel, cases: list[Case], findings: list[str], conditions: list[str]) -> dict:
+def score(
+    model: DiagnosisModel, cases: list[Case], findings: list[str], conditions: list[str], with_labs: bool = False
+) -> dict:
     results = []
     for case in cases:
         row, never_seen = to_row(case, findings)
@@ -39,6 +42,8 @@ def score(model: DiagnosisModel, cases: list[Case], findings: list[str], conditi
         # patient's answers to a question, that question is unknown too: dropping the answer would turn it into a "no".
         lost = {q for q, found in case.known.items() if found and set(found) <= set(never_seen)}
         chances = model.predict(row, model.known(set(case.known) - lost))[0]
+        if with_labs and case.name in labs.TROPONIN:
+            chances = labs.update(chances, labs.TROPONIN[case.name], conditions)
         order = np.argsort(-chances)
         truth = conditions.index(case.diagnosis)
         results.append(

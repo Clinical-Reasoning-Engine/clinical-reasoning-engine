@@ -30,6 +30,7 @@ python train.py --patients 200000  # more patients: slower, maybe better
 python train.py --final            # the test set. Once, at the very end.
 python daniel.py                   # what the model thinks of Daniel Ortiz after each answer
 python score_cases.py              # our own 10 test cases: how many it gets right, and how sure it was
+python improve.py                  # messy training, calibration and troponin, tested on all 20 of our cases
 ```
 
 The report is printed and saved in `ml/out/report.json`.
@@ -43,6 +44,11 @@ The report is printed and saved in `ml/out/report.json`.
 | `our_cases.py` | 10 patients we wrote, **only for testing, never for training**. Not medically reviewed |
 | `our_cases_review.md` | the same patients as a page for a medical reviewer |
 | `score_cases.py` | scores the model on our cases |
+| `messy_cases.py`, `messy_cases_review.md` | 10 harder patients, with the same rules: **never for training**, not medically reviewed |
+| `messy.py` | makes training patients forget, make mistakes, and say "I don't know" |
+| `calibrate.py` | makes the model as sure as it deserves to be |
+| `labs.py` | troponin, with numbers from published studies. Not medically reviewed |
+| `improve.py` | compares all of these, one change at a time |
 | `made_up.py` | invented patients for tests and practice |
 
 ## What it can't tell you
@@ -53,7 +59,8 @@ The report is printed and saved in `ml/out/report.json`.
   can't-miss diagnosis for chest pain. NSTEMI and STEMI are one class.
 - **Some of its "facts" are wrong.** In this data, two thirds of heart attack patients have HIV. See
   `lessons/2026-12-31-first-real-run.md`.
-- **It has no exam, lab or ECG findings**, only symptoms and history.
+- **It breaks on patients who don't fit the textbook.** 9 of our 10 tidy cases right, 3 of our 10 messy ones. See lessons 2 to 5.
+- **The dataset has no exam, lab or ECG findings**, only symptoms and history. `labs.py` adds troponin for our own cases only.
 - For learning and research only. Never for real patients.
 
 ## Credit
