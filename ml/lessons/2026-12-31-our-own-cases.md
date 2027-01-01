@@ -93,6 +93,6 @@ model stays too sure of itself.
 ## Answers
 
 1. Ten patients is too few, so luck plays a big part, and ours were mostly textbook stories. The honest version is "9 of our 10 cases".
-2. In the training data, those answers only appear with unstable angina. Victor has it. Daniel doesn't, but the model has never seen a
-   heart attack patient say them.
+2. In the training data, unstable angina patients often say both, and no heart attack patient ever does. Victor has unstable angina,
+   so they point the right way. Daniel has a heart attack, so they point the wrong way.
 3. So nobody could adjust a patient after seeing the score. Otherwise we'd be fitting the test to the model.
