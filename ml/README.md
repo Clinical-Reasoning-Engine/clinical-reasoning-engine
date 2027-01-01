@@ -29,6 +29,7 @@ python train.py                    # the real dataset, 50,000 training patients
 python train.py --patients 200000  # more patients: slower, maybe better
 python train.py --final            # the test set. Once, at the very end.
 python daniel.py                   # what the model thinks of Daniel Ortiz after each answer
+python score_cases.py              # our own 10 test cases: how many it gets right, and how sure it was
 ```
 
 The report is printed and saved in `ml/out/report.json`.
@@ -39,6 +40,9 @@ The report is printed and saved in `ml/out/report.json`.
 | `model.py` | naive Bayes by hand: training, predicting, and picking the best next question |
 | `train.py` | trains, compares with baselines, plays interviews, writes the report |
 | `daniel.py` | walks the model through Daniel Ortiz's answers, one question at a time |
+| `our_cases.py` | 10 patients we wrote, **only for testing, never for training**. Not medically reviewed |
+| `our_cases_review.md` | the same patients as a page for a medical reviewer |
+| `score_cases.py` | scores the model on our cases |
 | `made_up.py` | invented patients for tests and practice |
 
 ## What it can't tell you
