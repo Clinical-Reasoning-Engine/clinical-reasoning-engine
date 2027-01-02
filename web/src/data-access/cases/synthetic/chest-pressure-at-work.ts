@@ -253,6 +253,7 @@ const exam: ExamItem[] = [
     finding: "Regular rhythm, normal first and second heart sounds. No murmur. No rub.",
     key: true,
     why: "A rub points to pericarditis. A new murmur could mean a damaged valve or an aortic dissection.",
+    sound: { beatsPerMinute: 98, words: "Lub-dub, lub-dub. Steady, 98 beats a minute, with nothing extra between the beats." },
     source: "synthetic",
   },
   { id: "apex", region: "Heart", label: "Feel for the apex beat", finding: "In the normal place.", key: false, source: "synthetic" },

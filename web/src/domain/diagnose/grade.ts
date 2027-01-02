@@ -7,7 +7,7 @@
 // It runs on the server (see results/actions.ts) because it reads the answer
 // key, which must never be sent to the browser before the student submits.
 
-import type { DiagnoseCase, ExamItem, Source } from "./case-types";
+import type { DiagnoseCase, ExamItem, Source, TestItem } from "./case-types";
 import { CATEGORY_LABELS, normalize, termMatches } from "./history";
 import { askedItemIds, type Attempt } from "./attempt";
 
@@ -64,6 +64,8 @@ export type GradeResult = {
     extra: { testId: string; label: string }[];
     note: string;
   };
+  /** What the tests the student ordered showed. Like in an OSCE, results wait until the student has committed. */
+  testResults: TestItem[];
   chartChecks: { label: string; why: string; caught: boolean }[];
   // The next three are feedback only: they don't change the score.
   /** What the student did and skipped in the physical exam. Null when the case has none. */
@@ -198,6 +200,7 @@ export async function gradeWithRules(diagnoseCase: DiagnoseCase, attempt: Attemp
       },
     },
     plan: { ordered: planOrdered, missed: planMissed, extra, note: submission.planNote },
+    testResults: tests.filter((t) => ordered.has(t.id)),
     chartChecks: chart.gaps.map((g) => ({ label: g.label, why: g.why, caught: asked.has(g.historyItemId) })),
     exam: exam
       ? {

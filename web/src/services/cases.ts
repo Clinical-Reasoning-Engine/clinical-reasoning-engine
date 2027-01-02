@@ -3,7 +3,7 @@
 // for the screens. Server-side only for anything that returns a full case.
 
 import { allDiagnoseCases, getDiagnoseCase } from "@/data-access/cases";
-import type { CaseOrigin, CaseStation, CaseSystem, DiagnoseCase, ExamItem, HistoryItem, PatientChart, PortraitId } from "@/domain/diagnose/case-types";
+import type { CaseOrigin, CaseStation, CaseSystem, DiagnoseCase, ExamItem, HistoryItem, PatientChart, PortraitId, TestItem } from "@/domain/diagnose/case-types";
 import { withoutFeedback } from "@/domain/diagnose/history";
 import { DIAGNOSE_CASE_IDS, FEATURED_CASE_ID } from "@/domain/diagnose/steps";
 
@@ -65,7 +65,14 @@ export type VisibleExamItem = Omit<ExamItem, "key" | "why">;
 
 /** The exam as the student sees it: what they can do and what they find, not which ones matter. */
 export function examForStudent(c: DiagnoseCase): VisibleExamItem[] {
-  return (c.exam?.items ?? []).map(({ id, region, label, finding, source }) => ({ id, region, label, finding, source }));
+  return (c.exam?.items ?? []).map(({ id, region, label, finding, sound, source }) => ({ id, region, label, finding, sound, source }));
+}
+
+export type VisibleTest = Pick<TestItem, "id" | "label" | "detail">;
+
+/** The tests a student can order, without the results: those only leave the server with the grade. */
+export function testsForStudent(c: DiagnoseCase): VisibleTest[] {
+  return c.tests.map(({ id, label, detail }) => ({ id, label, detail }));
 }
 
 /**

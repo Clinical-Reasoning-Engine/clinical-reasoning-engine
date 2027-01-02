@@ -110,6 +110,8 @@ export type ExamItem = {
   /** Key maneuvers are the ones Feedback mentions when they were skipped. */
   key: boolean;
   why?: string;
+  /** A heartbeat the app plays for this maneuver, and the same thing in words. */
+  sound?: { beatsPerMinute: number; words: string };
   source: Source;
 };
 
@@ -135,7 +137,7 @@ export type TestItem = {
   id: string;
   label: string;
   detail: string;
-  /** What comes back, shown when the test is ordered: a summary or an imaging/culture read. */
+  /** What comes back, shown on Results: a summary or an imaging/culture read. Never sent to the browser before submitting. */
   result: string;
   /** Lab values, shown as a lab report under the summary. Imaging and cultures leave this out. */
   rows?: LabRow[];

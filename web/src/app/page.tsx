@@ -18,12 +18,12 @@ const STEPS = [
     text: "Ask questions in your own words: HPI (OPQRST), past history, meds, allergies, family and social history, review of systems.",
   },
   {
-    title: "Order tests",
-    text: "Order labs and imaging from the panel next to the chat. Results come back as a lab report, with abnormal values in red.",
+    title: "Examine, then decide",
+    text: "Check the vitals and do the physical exam if the case has one. Then name three ranked differentials and the tests you'd order.",
   },
   {
     title: "Commit and get feedback",
-    text: `Give three ranked differentials and a plan. You're scored on history (${GRADE_WEIGHTS.history}), differentials (${GRADE_WEIGHTS.differentials}) and plan (${GRADE_WEIGHTS.plan}), with an explanation of everything you missed.`,
+    text: `Submit, and your test results come back with your score. You're scored on history (${GRADE_WEIGHTS.history}), differentials (${GRADE_WEIGHTS.differentials}) and plan (${GRADE_WEIGHTS.plan}), with an explanation of everything you missed.`,
   },
 ];
 

@@ -35,3 +35,87 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* The case pages are an exam room at night. Instead of a second set of class
+   names, this gives the same color names other values inside .exam-room: "white"
+   becomes the color of a panel, "slate-900" the color of the main text, and so
+   on. Light text on dark, so the scale runs the other way around. */
+body:has(.exam-room) {
+  background: #0f2b3c;
+}
+.exam-room {
+  color-scheme: dark;
+  --background: #0f2b3c;
+  --foreground: #fff6ec;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-lexend), system-ui, sans-serif;
+
+  --color-white: #16384c;
+  --color-slate-50: #122f41;
+  --color-slate-100: #23475c;
+  --color-slate-200: #2f566c;
+  --color-slate-300: #4a7188;
+  --color-slate-400: #6f93a8;
+  --color-slate-500: #8fa7b5;
+  --color-slate-600: #c6d6e0;
+  --color-slate-700: #dce7ee;
+  --color-slate-800: #eef3f6;
+  --color-slate-900: #fff6ec;
+
+  /* Actions: peach instead of blue, with dark text on it. */
+  --color-blue-50: #1f4a61;
+  --color-blue-100: #27566f;
+  --color-blue-200: #3d6e88;
+  --color-blue-300: #6fa3c0;
+  --color-blue-500: #8ccbff;
+  --color-blue-600: #ffe3c7;
+  --color-blue-700: #ffd5ab;
+  --color-blue-800: #cfe8ff;
+
+  --color-emerald-50: #143f3f;
+  --color-emerald-200: #2f7566;
+  --color-emerald-500: #4fb59a;
+  --color-emerald-700: #8fe3c8;
+  --color-emerald-800: #a9ebd6;
+  --color-red-50: #4a2a30;
+  --color-red-200: #8a4a4a;
+  --color-red-300: #b86a62;
+  --color-red-600: #ffb3a1;
+  --color-red-700: #ffb8a6;
+  --color-amber-50: #45391c;
+  --color-amber-200: #8a6f2e;
+  --color-amber-300: #8a6f2e;
+  --color-amber-500: #ffd07a;
+  --color-amber-700: #ffdf9f;
+  --color-amber-800: #ffdf9f;
+  --color-amber-900: #ffe3a8;
+}
+.exam-room :focus-visible {
+  outline-color: #ffd07a;
+}
+
+/* The body figure. Each movement is started by the student and ends by itself. */
+.exam-glow {
+  background: radial-gradient(closest-side, #2c556b, transparent);
+}
+.body-touch {
+  transition: transform 0.6s ease;
+}
+.body-beat {
+  animation: body-beat 0.6s infinite;
+  transform-origin: 109px 122px;
+}
+.body-breathe {
+  animation: body-breathe 3s ease-in-out 4;
+  transform-origin: 100px 112px;
+}
+@keyframes body-beat {
+  0%, 26%, 100% { transform: scale(1); }
+  12% { transform: scale(1.18); }
+  44% { transform: scale(1.09); }
+}
+@keyframes body-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}

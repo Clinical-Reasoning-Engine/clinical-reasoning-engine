@@ -75,6 +75,11 @@ export function orderTest(attempt: Attempt, testId: string): Attempt {
   return { ...attempt, testsOrdered: [...attempt.testsOrdered, testId] };
 }
 
+/** Takes a test off the plan again. Results only come back after submitting, so nothing was given away. */
+export function removeTest(attempt: Attempt, testId: string): Attempt {
+  return { ...attempt, testsOrdered: attempt.testsOrdered.filter((id) => id !== testId) };
+}
+
 /** Does one exam maneuver; doing it again changes nothing. */
 export function examine(attempt: Attempt, examId: string): Attempt {
   if (attempt.examined.includes(examId)) return attempt;

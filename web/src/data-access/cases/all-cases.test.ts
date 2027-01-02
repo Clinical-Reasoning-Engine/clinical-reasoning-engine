@@ -55,6 +55,7 @@ describe.each(ALL.map((c) => [c.id, c] as [string, DiagnoseCase]))("case %s", (_
     expect(new Set(items.map((e) => e.id)).size).toBe(items.length);
     for (const e of items.filter((e) => e.key)) expect(e.why, e.id).toBeTruthy();
     for (const e of items) expect(e.source).toBe(c.patient.source);
+    for (const e of items.filter((e) => e.sound)) expect(e.sound!.beatsPerMinute, e.id).toBe(c.openingVitals.values.hr);
   });
 
   it("only calms the patient down with things the student can say", () => {

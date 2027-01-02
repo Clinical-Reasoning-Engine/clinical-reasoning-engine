@@ -26,7 +26,7 @@ The web app (`web/src/`) is split into **layers**. (The data layer's folder is `
 | Layer | Folder | What lives there | May import | Must not import |
 | --- | --- | --- | --- | --- |
 | **UI** | `src/app/`, `src/ui/` | Next.js pages, React components, colors | services, domain (types and pure helpers), shared | data, `firebase/*` |
-| **Service** | `src/services/` | Use cases the pages call. Decides what a student may see (never the answer key before submitting). | domain, data, shared | ui, app, React, `firebase/*` |
+| **Service** | `src/services/` | Use cases the pages call. Decides what a student may see (never the answer key or the test results before submitting). | domain, data, shared | ui, app, React, `firebase/*` |
 | **Domain** (business) | `src/domain/` | Pure rules: `grade.ts`, `history.ts` (keyword patient), `ai-patient.ts` (AI patient prompt and reply rules), `attempt.ts`, vitals ranges, Manage-mode `sim.ts`, auth redirect rules | shared | data, services, ui, React, Next.js, Firebase |
 | **Data** | `src/data-access/` | Case files (`data-access/cases/real-record/`, `data-access/cases/synthetic/`), the case registry, Firebase setup, Firestore attempts, Google sign-in | domain (types), shared | services, ui, app, React |
 

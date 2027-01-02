@@ -65,8 +65,9 @@ export default async function DiagnoseIntroPage({ params }: PageProps<"/diagnose
             Start the work-up
           </Link>
           <p className="text-sm text-slate-600">
-            On the next page you&apos;ll talk to the patient{exam && ", do a physical exam"}, order tests from the panel beside
-            the chat, then give three ranked differentials and a plan. The chart button is next to the patient&apos;s name at the top.
+            You&apos;ll work in SOAP order: talk to the patient{exam && ", examine them"}, name three ranked differentials, then
+            pick the tests you&apos;d order. Like in an OSCE, results only come back after you submit. The chart button is next to
+            the patient&apos;s name at the top.
           </p>
         </div>
         <p className="border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">{about}</p>

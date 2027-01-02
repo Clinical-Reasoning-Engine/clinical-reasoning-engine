@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export function Disclaimer() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-4 pb-6 pt-2 text-xs text-slate-600 sm:px-6">
+    <footer className="mx-auto w-full max-w-7xl px-4 pb-6 pt-2 text-xs text-slate-600 sm:px-6">
       <strong className="font-semibold text-slate-700">Educational simulation, not medical advice.</strong> Cases marked
       &ldquo;based on a real record&rdquo; contain information from the{" "}
       <a className="underline" href="https://physionet.org/content/mimic-iv-demo/2.2/">
