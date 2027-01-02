@@ -1,56 +1,54 @@
 @import "tailwindcss";
 
-/* Light, hospital-style theme everywhere (no dark mode): white cards on a
-   soft blue-grey page, blue for actions, green/red only for normal/abnormal. */
+/* One palette for the whole site, in two versions. The pages only use color
+   names (bg-white, text-slate-900, bg-blue-600), and this file decides what each
+   name looks like. Dark is an exam room at night: navy, with cream text and peach
+   buttons. Light is the same pair swapped: cream, with navy text and buttons.
+   <html data-theme> picks the version (ui/theme/). So don't write a plain color
+   code in a page: it can't change with the theme. */
 :root {
-  --background: #f4f7fb;
-  --foreground: #0f172a;
+  color-scheme: light;
+  --background: #fbf6f0;
+  --foreground: #0f2b3c;
+
+  --color-slate-50: #f8f2ea;
+  --color-slate-100: #efe9e1;
+  --color-slate-200: #e0dcd5;
+  --color-slate-300: #bfc8cc;
+  --color-slate-400: #8ba0ab;
+  --color-slate-500: #647c89;
+  --color-slate-600: #476070;
+  --color-slate-700: #2c4a5b;
+  --color-slate-800: #16384c;
+  --color-slate-900: #0f2b3c;
+
+  /* Actions: navy, with white text on it. */
+  --color-blue-50: #e6f0f5;
+  --color-blue-100: #d3e5ee;
+  --color-blue-200: #b5d1de;
+  --color-blue-300: #8cb6c9;
+  --color-blue-500: #2f7ea8;
+  --color-blue-600: #1c5674;
+  --color-blue-700: #17475f;
+  --color-blue-800: #123a50;
+
+  /* The S, O, A, P letters and Submit. */
+  --color-amber-500: #96500f;
+  --color-amber-700: #7a3f08;
+
+  --focus: #1c5674;
+  --figure-glow: #cfe2ea;
+  --figure-outline: #c99a76;
+  --figure-tool: #2c4a5b;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-/* Keyboard users need to see where they are. */
-:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
-}
-
-/* For people who get dizzy from movement on screen. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-}
-
-/* The case pages are an exam room at night. Instead of a second set of class
-   names, this gives the same color names other values inside .exam-room: "white"
-   becomes the color of a panel, "slate-900" the color of the main text, and so
-   on. Light text on dark, so the scale runs the other way around. */
-body:has(.exam-room) {
-  background: #0f2b3c;
-}
-.exam-room {
+:root[data-theme="dark"] {
   color-scheme: dark;
   --background: #0f2b3c;
   --foreground: #fff6ec;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-lexend), system-ui, sans-serif;
 
+  /* Light text on dark, so the scale runs the other way around: "white" is the
+     color of a panel and "slate-900" the color of the main text. */
   --color-white: #16384c;
   --color-slate-50: #122f41;
   --color-slate-100: #23475c;
@@ -75,6 +73,7 @@ body:has(.exam-room) {
 
   --color-emerald-50: #143f3f;
   --color-emerald-200: #2f7566;
+  --color-emerald-300: #3c8f7d;
   --color-emerald-500: #4fb59a;
   --color-emerald-700: #8fe3c8;
   --color-emerald-800: #a9ebd6;
@@ -90,14 +89,45 @@ body:has(.exam-room) {
   --color-amber-700: #ffdf9f;
   --color-amber-800: #ffdf9f;
   --color-amber-900: #ffe3a8;
+
+  --focus: #ffd07a;
+  --figure-glow: #2c556b;
+  --figure-outline: #f8e2cf;
+  --figure-tool: #fff6ec;
 }
-.exam-room :focus-visible {
-  outline-color: #ffd07a;
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-lexend);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Keyboard users need to see where they are. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* For people who get dizzy from movement on screen. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-lexend), system-ui, sans-serif;
 }
 
 /* The body figure. Each movement is started by the student and ends by itself. */
 .exam-glow {
-  background: radial-gradient(closest-side, #2c556b, transparent);
+  background: radial-gradient(closest-side, var(--figure-glow), transparent);
 }
 .body-touch {
   transition: transform 0.6s ease;

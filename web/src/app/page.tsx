@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Portrait } from "@/ui/diagnose/portrait";
 import { CaseLibrary } from "@/ui/home/case-library";
+import { SiteHeader } from "@/ui/site-header";
 import { featuredPatient, listCaseSummaries } from "@/services/cases";
 import { GRADE_WEIGHTS } from "@/domain/diagnose/grade";
 
@@ -33,27 +34,19 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <span className="flex items-center gap-2 font-semibold text-slate-900">
-            <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-blue-600 text-sm font-bold text-white">
-              +
-            </span>
-            Clinical Reasoning Engine
-          </span>
-          <nav className="flex items-center gap-4 text-sm">
-            <a href="#cases" className="text-slate-600 hover:text-slate-900">
-              Cases
-            </a>
-            <a href="#how" className="hidden text-slate-600 hover:text-slate-900 sm:inline">
-              How it works
-            </a>
-            <Link href="/login" className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-800 hover:border-slate-400">
-              Sign in
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader>
+        <nav className="flex items-center gap-4 text-sm">
+          <a href="#cases" className="hidden text-slate-600 hover:text-slate-900 sm:inline">
+            Cases
+          </a>
+          <a href="#how" className="hidden text-slate-600 hover:text-slate-900 sm:inline">
+            How it works
+          </a>
+          <Link href="/login" className="whitespace-nowrap rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-800 hover:border-slate-400">
+            Sign in
+          </Link>
+        </nav>
+      </SiteHeader>
 
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
         <section className="border-b border-slate-200 bg-gradient-to-b from-white to-blue-50/60">

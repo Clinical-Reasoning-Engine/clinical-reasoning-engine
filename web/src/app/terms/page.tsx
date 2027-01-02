@@ -3,6 +3,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SiteHeader } from "@/ui/site-header";
+
 export const metadata: Metadata = {
   title: "Terms · Clinical Reasoning Engine",
 };
@@ -30,31 +32,31 @@ const RULES: [title: string, text: string][] = [
 
 export default function TermsPage() {
   return (
-    <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 text-slate-700 sm:px-6">
-      <Link href="/" className="self-start text-sm font-semibold text-blue-700 underline">
-        Clinical Reasoning Engine home
-      </Link>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold text-slate-900">Terms</h1>
-        <p className="text-sm">Last changed December 31, 2026</p>
+    <>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 text-slate-700 sm:px-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-semibold text-slate-900">Terms</h1>
+          <p className="text-sm">Last changed December 31, 2026</p>
+          <p>
+            This site is made by The Operators, a team of computer science students at CSU Northridge. It isn&apos;t an official
+            CSUN service. By using it, you agree to the following.
+          </p>
+        </div>
+        {RULES.map(([title, text]) => (
+          <section key={title} className="flex flex-col gap-2">
+            <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
+            <p>{text}</p>
+          </section>
+        ))}
         <p>
-          This site is made by The Operators, a team of computer science students at CSU Northridge. It isn&apos;t an official
-          CSUN service. By using it, you agree to the following.
+          See also{" "}
+          <Link href="/privacy" className="text-blue-700 underline">
+            what we keep about you
+          </Link>
+          .
         </p>
-      </div>
-      {RULES.map(([title, text]) => (
-        <section key={title} className="flex flex-col gap-2">
-          <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-          <p>{text}</p>
-        </section>
-      ))}
-      <p>
-        See also{" "}
-        <Link href="/privacy" className="text-blue-700 underline">
-          what we keep about you
-        </Link>
-        .
-      </p>
-    </main>
+      </main>
+    </>
   );
 }

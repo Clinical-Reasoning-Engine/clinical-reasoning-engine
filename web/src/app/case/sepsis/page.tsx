@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SiteHeader } from "@/ui/site-header";
+
 import { CaseSimulator } from "./case-simulator";
 
 export const metadata: Metadata = {
@@ -10,17 +12,9 @@ export const metadata: Metadata = {
 export default function SepsisCasePage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-blue-700">
-            <span aria-hidden="true" className="grid size-6 place-items-center rounded-md bg-blue-600 text-xs font-bold text-white">
-              +
-            </span>
-            Clinical Reasoning Engine
-          </Link>
-          <span className="text-sm text-slate-600">Manage mode (preview)</span>
-        </div>
-      </header>
+      <SiteHeader>
+        <span className="text-sm text-slate-600">Manage mode (preview)</span>
+      </SiteHeader>
       <main id="main" tabIndex={-1} className="flex-1">
         <CaseSimulator />
       </main>
