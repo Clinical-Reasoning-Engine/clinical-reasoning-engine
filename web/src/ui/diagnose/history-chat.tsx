@@ -8,7 +8,7 @@ import { unstable_isUnrecognizedActionError as isStalePageError } from "next/nav
 import Link from "next/link";
 import { useState } from "react";
 
-import { askedItemIds, earlierQuestions, offTopicCount, type EarlierQuestion } from "@/domain/diagnose/attempt";
+import { earlierQuestions, offTopicCount, type EarlierQuestion } from "@/domain/diagnose/attempt";
 import type { HistoryItem, Persona } from "@/domain/diagnose/case-types";
 import { askPatient, MAX_QUESTION_LENGTH, type KeywordReason, type PatientReply } from "@/domain/diagnose/history";
 
@@ -34,6 +34,9 @@ const KEYWORD_NOTES: Record<KeywordReason, string> = {
   "too-many": "You've reached the limit for AI answers for now",
 };
 
+/** How many questions stay on screen. Older ones fold away, so the chat never needs its own scrollbar. */
+const SHOWN = 4;
+
 export function HistoryChat({
   askAction,
   history,
@@ -53,13 +56,13 @@ export function HistoryChat({
   // Replies from the patient show their first name; relatives keep their role ("Daughter").
   const speakerName = (speaker: string) => (speaker === "Patient" ? patientName.split(" ")[0] : speaker);
   const { attempt, update } = useAttempt();
-  // Greetings and kind words get an answer, but they aren't history topics.
-  const topics = askedItemIds(attempt).filter((id) => history.some((h) => h.id === id && h.category !== "intro")).length;
   const [question, setQuestion] = useState("");
   /** The question waiting for a reply, if any. */
   const [pending, setPending] = useState<string | null>(null);
   /** Set when the keyword patient answered the last question instead of the AI: why. */
   const [keywordsOnly, setKeywordsOnly] = useState<KeywordReason | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const hidden = showAll ? 0 : Math.max(0, attempt.asked.length - SHOWN);
   /** True once the server says this page is from before the site was last updated. */
   const [stale, setStale] = useState(false);
 
@@ -103,11 +106,7 @@ export function HistoryChat({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold text-slate-900">Take a history</h2>
-        <span className="text-xs text-slate-600">{topics === 1 ? "1 topic" : `${topics} topics`} covered</span>
-      </div>
+    <div className="flex flex-col gap-3">
       {persona && (
         <div className="flex items-center gap-3">
           <Portrait id={persona.portrait} mood={moodOf(persona, attempt)} className="size-16 shrink-0 rounded-2xl" />
@@ -117,19 +116,16 @@ export function HistoryChat({
           </p>
         </div>
       )}
-      <div
-        ref={(el) => {
-          if (el) el.scrollTop = el.scrollHeight;
-        }}
-        className="flex h-[calc(100dvh-26rem)] min-h-80 flex-col gap-3 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50 p-4 text-[15px] leading-relaxed"
-        role="log"
-        aria-label="Conversation with the patient"
-        tabIndex={0}
-      >
+      {attempt.asked.length > SHOWN && (
+        <button type="button" onClick={() => setShowAll(!showAll)} className="min-h-11 self-start text-sm text-blue-700 underline">
+          {showAll ? "Show only the latest questions" : `Show ${hidden} earlier ${hidden === 1 ? "question" : "questions"}`}
+        </button>
+      )}
+      <div className="flex min-h-24 flex-col gap-3 leading-relaxed" role="log" aria-label="Conversation with the patient">
         {attempt.asked.length === 0 && pending === null && <p className="text-slate-600">{intro}</p>}
-        {attempt.asked.map((q, i) => (
-          <div key={i} className="flex flex-col gap-2">
-            <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white">
+        {attempt.asked.slice(hidden).map((q, i) => (
+          <div key={hidden + i} className="flex flex-col gap-2">
+            <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-blue-600 px-3.5 py-2 text-white">
               <span className="sr-only">You: </span>
               {q.question}
             </p>
@@ -149,7 +145,7 @@ export function HistoryChat({
         ))}
         {pending !== null && (
           <div className="flex flex-col gap-2">
-            <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white">
+            <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-blue-600 px-3.5 py-2 text-white">
               <span className="sr-only">You: </span>
               {pending}
             </p>
@@ -175,12 +171,12 @@ export function HistoryChat({
           maxLength={MAX_QUESTION_LENGTH}
           autoComplete="off"
           placeholder={locked ? "Submitted: the work-up is locked" : "Ask a question, e.g. When did this start?"}
-          className="min-w-0 flex-1 rounded-xl border border-slate-500 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500 disabled:opacity-50"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-500 bg-white px-3 text-slate-900 placeholder:text-slate-600 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={locked || pending !== null || !question.trim()}
-          className="rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+          className="min-h-11 rounded-full bg-blue-600 px-5 font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
         >
           Ask
         </button>

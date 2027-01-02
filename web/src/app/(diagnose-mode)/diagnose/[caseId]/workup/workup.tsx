@@ -1,9 +1,10 @@
 "use client";
 
-// The Work-up step, all on one page: the history chat, the physical exam (if
-// the case has one) and your history notes on the left; vitals and test orders on the right, pinned while you scroll;
-// the diagnosis and plan form underneath. Nothing hides behind tabs, so the
-// vitals and the order panel stay in view while you take the history.
+// The Work-up step, in the order of a SOAP note: Subjective (the history),
+// Objective (vitals and physical exam), Assessment (differentials), Plan (tests
+// to order). One column on a phone, two on a tablet, three on a computer, where
+// A and P share the last one. Only the page scrolls: nothing is pinned and
+// nothing has a scrollbar of its own.
 
 import { useRouter } from "next/navigation";
 
@@ -12,23 +13,25 @@ import { DifferentialForm } from "@/ui/diagnose/differential-form";
 import { ExamPanel } from "@/ui/diagnose/exam-panel";
 import { HistoryChat } from "@/ui/diagnose/history-chat";
 import { HistoryTracker } from "@/ui/diagnose/history-tracker";
-import { TestOrderPanel } from "@/ui/diagnose/test-order-panel";
+import { SoapSection } from "@/ui/diagnose/soap-section";
 import { VitalsPanel } from "@/ui/diagnose/vitals-panel";
-import type { DiagnosisOption, HistoryItem, Persona, TestItem, VitalKey } from "@/domain/diagnose/case-types";
+import type { DiagnosisOption, HistoryItem, Persona, VitalKey } from "@/domain/diagnose/case-types";
 import { hasStarted } from "@/domain/diagnose/attempt";
 import { stepHref } from "@/domain/diagnose/steps";
-
-import type { VisibleExamItem } from "@/services/cases";
+import type { VisibleExamItem, VisibleTest } from "@/services/cases";
 
 import { askThePatient } from "./actions";
 
-function scrollToId(id: string) {
-  const section = document.getElementById(id);
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  section?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  // Move the keyboard there too, not just the view.
-  section?.focus({ preventScroll: true });
-}
+const PARTS = ["Subjective", "Objective", "Assessment", "Plan"];
+
+// Where A and P go on a computer. "contents" hands them to the page's grid, so
+// on a tablet they sit side by side under S and O.
+const LAST_PARTS = {
+  /** The exam fills the middle column, so A and P stack in the third. */
+  withExam: "contents xl:row-span-2 xl:flex xl:flex-col xl:gap-10",
+  /** Vitals alone are short, so A goes under them and P gets the third column. */
+  withoutExam: "contents xl:[&>#plan]:col-start-3 xl:[&>#plan]:row-span-2 xl:[&>#plan]:row-start-1",
+};
 
 export function Workup({
   caseId,
@@ -53,7 +56,7 @@ export function Workup({
   /** Empty for cases without a physical exam. */
   exam: VisibleExamItem[];
   persona?: Persona;
-  tests: TestItem[];
+  tests: VisibleTest[];
   diagnoses: DiagnosisOption[];
 }) {
   const { attempt, reset } = useAttempt();
@@ -66,35 +69,21 @@ export function Workup({
     router.push(stepHref(caseId, "intro"));
   }
   const locked = attempt.submission !== null;
-  const started = hasStarted(attempt);
-  const steps = ["Take a history", ...(exam.length > 0 ? ["Examine the patient"] : []), "Order tests", "Give your diagnosis and plan below"];
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900">Work-up</h1>
-          <p className="sr-only">{title}</p>
-          <p className="text-sm text-slate-600">
-            {steps.map((s, i) => `${i + 1}. ${s}`).join("  ·  ")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {started && (
-            <button
-              onClick={startOver}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:border-slate-400"
-            >
-              Start over
-            </button>
-          )}
-          <button
-            onClick={() => scrollToId("diagnosis-and-plan")}
-            className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-          >
-            {locked ? "See your answers ↓" : "Ready? Diagnosis & plan ↓"}
-          </button>
-        </div>
+      {/* On a computer all four parts are side by side, so the title and links would only push them down. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 xl:contents">
+        <h1 className="text-2xl font-semibold text-slate-900 xl:sr-only">
+          Work-up<span className="sr-only">: {title}</span>
+        </h1>
+        <nav aria-label="Parts of the work-up" className="flex flex-wrap gap-x-5 xl:hidden">
+          {PARTS.map((p) => (
+            <a key={p} href={`#${p.toLowerCase()}`} className="py-2.5 text-blue-700 underline">
+              {p}
+            </a>
+          ))}
+        </nav>
       </div>
 
       {locked && (
@@ -103,26 +92,34 @@ export function Workup({
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
+        <SoapSection id="subjective" name="Subjective" about="Take the history in your own words." className="xl:row-span-2">
           <HistoryChat askAction={askThePatient} history={history} locked={locked} patientName={patientName} intro={chatIntro} persona={persona} />
-          {exam.length > 0 && <ExamPanel items={exam} locked={locked} />}
           <HistoryTracker history={history} />
-        </div>
-        {/* Pinned under the header on large screens, with its own scroll, so vitals and orders never leave view. */}
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-44 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto lg:pb-1">
-          <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Vitals</h2>
-            <VitalsPanel values={vitals} bp={bp} compact />
-          </section>
-          <TestOrderPanel tests={tests} locked={locked} />
-        </aside>
+        </SoapSection>
+
+        <SoapSection
+          id="objective"
+          name="Objective"
+          about={exam.length > 0 ? "Check the vitals and examine the patient." : "Check the vitals."}
+          className={exam.length > 0 ? "xl:row-span-2" : ""}
+        >
+          <VitalsPanel values={vitals} bp={bp} compact />
+          {exam.length > 0 ? (
+            <ExamPanel items={exam} heartRate={vitals.hr} locked={locked} />
+          ) : (
+            <p className="text-sm text-slate-600">This case doesn&apos;t have a physical exam yet.</p>
+          )}
+        </SoapSection>
+
+        <DifferentialForm caseId={caseId} diagnoses={diagnoses} tests={tests} className={exam.length > 0 ? LAST_PARTS.withExam : LAST_PARTS.withoutExam} />
       </div>
 
-      <section id="diagnosis-and-plan" tabIndex={-1} aria-label="Diagnosis and plan" className="scroll-mt-48 flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">Diagnosis &amp; plan</h2>
-        <DifferentialForm caseId={caseId} diagnoses={diagnoses} tests={tests} onGoToTests={() => scrollToId("orders")} />
-      </section>
+      {hasStarted(attempt) && (
+        <button onClick={startOver} className="min-h-11 self-start rounded-full border border-slate-300 px-4 text-sm text-slate-800 hover:border-slate-500">
+          Start over
+        </button>
+      )}
     </div>
   );
 }

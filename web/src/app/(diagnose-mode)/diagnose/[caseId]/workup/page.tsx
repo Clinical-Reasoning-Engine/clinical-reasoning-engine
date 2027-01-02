@@ -1,11 +1,11 @@
-// Step 2 of the case: take a history, order tests, submit differentials and a plan.
+// Step 2 of the case, in SOAP order: history, exam, differentials, plan.
 // This server page looks up the case and hands only what the browser needs to
-// the client component (not the answer key, and not the big trajectory tree).
+// the client component (not the answer key, and not the test results).
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { examForStudent, getCase, historyForStudent } from "@/services/cases";
+import { examForStudent, getCase, historyForStudent, testsForStudent } from "@/services/cases";
 
 import { Workup } from "./workup";
 
@@ -28,7 +28,7 @@ export default async function DiagnoseWorkupPage({ params }: PageProps<"/diagnos
       history={historyForStudent(c)}
       exam={examForStudent(c)}
       persona={c.persona}
-      tests={c.tests}
+      tests={testsForStudent(c)}
       diagnoses={c.diagnoses}
     />
   );

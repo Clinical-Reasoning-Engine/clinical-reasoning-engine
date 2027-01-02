@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { askedItemIds, canSubmit, earlierQuestions, emptyAttempt, examine, hasStarted, offTopicCount, orderTest, parseAttempt, setPracticeMode } from "./attempt";
+import { askedItemIds, canSubmit, earlierQuestions, emptyAttempt, examine, hasStarted, offTopicCount, orderTest, parseAttempt, removeTest, setPracticeMode } from "./attempt";
 
 describe("attempt helpers", () => {
   const a = {
@@ -109,4 +109,10 @@ describe("practice mode", () => {
     const old = JSON.stringify({ caseId: "sepsis", asked: [], testsOrdered: [], submission: null });
     expect(parseAttempt(old, "sepsis").usedPracticeMode).toBe(false);
   });
+});
+
+it("takes a test off the plan and leaves the others", () => {
+  const two = orderTest(orderTest(emptyAttempt("sepsis"), "cbc"), "cxr");
+  expect(removeTest(two, "cbc").testsOrdered).toEqual(["cxr"]);
+  expect(removeTest(two, "not-ordered").testsOrdered).toEqual(["cbc", "cxr"]);
 });

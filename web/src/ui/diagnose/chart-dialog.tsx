@@ -51,7 +51,7 @@ export function ChartDialog({ chart, patientLine }: { chart: VisibleChart; patie
           // A click on the dark backdrop (outside the panel) closes the chart.
           if (e.target === dialog.current) dialog.current.close();
         }}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-md overflow-y-auto border-l border-slate-200 bg-slate-50 p-0 text-slate-900 backdrop:bg-slate-900/40"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-md overflow-y-auto border-l border-slate-200 bg-slate-50 p-0 text-slate-900 backdrop:bg-black/50"
       >
         <div className="flex flex-col gap-5 p-5">
           <header className="flex items-start justify-between gap-3">

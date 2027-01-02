@@ -43,7 +43,6 @@ test("an old tab asks for a refresh and keeps the student's work", async ({ page
 test("results that can't be graded offer a refresh instead of waiting forever", async ({ page }) => {
   await signInAsGuest(page, WORKUP);
   await orderTest(page, "12-lead ECG");
-  await page.getByRole("button", { name: /Diagnosis & plan/ }).click();
   const inputs = page.locator("input[list=diagnosis-options]");
   for (const [i, d] of ["NSTEMI", "Pericarditis", "Aortic dissection"].entries()) await inputs.nth(i).fill(d);
 

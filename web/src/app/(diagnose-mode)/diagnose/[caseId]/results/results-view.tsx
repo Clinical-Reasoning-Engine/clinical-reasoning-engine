@@ -11,6 +11,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 
 import { useAuth } from "@/ui/auth/auth-provider";
 import { useAttempt } from "@/ui/diagnose/attempt-provider";
+import { TestResult } from "@/ui/diagnose/test-result";
 import { SOURCE_LABELS, type Source } from "@/domain/diagnose/case-types";
 import type { GradeResult, SlotVerdict } from "@/domain/diagnose/grade";
 import { stepHref } from "@/domain/diagnose/steps";
@@ -199,7 +200,21 @@ function Results({
         </p>
       )}
 
+      {result.testResults.length > 0 && (
+        <Card title="Your test results are back">
+          <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.testResults.map((t) => (
+              <li key={t.id} className="flex min-w-0 flex-col gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">{t.label}</h3>
+                <TestResult test={t} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-6">
         <Card title="Diagnosis">
           <p className="text-slate-700">
             The diagnosis: <span className="font-semibold text-slate-900">{differentials.answer.label}</span>
@@ -233,34 +248,6 @@ function Results({
               <p className="text-sm text-slate-600">Also supports it: {differentials.findings.notMentioned.join(", ")}.</p>
             )}
           </div>
-        </Card>
-
-        <Card title={`History (${history.covered.length} of ${history.covered.length + history.missed.length} key topics)`}>
-          {history.missed.length === 0 ? (
-            <p className="text-slate-700">You covered every key topic.</p>
-          ) : (
-            <>
-              <p className="text-sm text-slate-600">What you didn&apos;t ask about, and why it matters:</p>
-              <ul className="flex flex-col gap-3">
-                {history.missed.map((m) => (
-                  <li key={m.id} className="flex gap-3">
-                    <Mark good={false} />
-                    <div className="flex flex-col">
-                      <span className="text-slate-900">
-                        {m.label} <span className="text-xs text-slate-600">{m.category}</span>
-                      </span>
-                      <span className="text-sm text-slate-600">{m.why}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {history.covered.length > 0 && (
-            <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
-              Covered: {history.covered.map((h) => h.label).join(", ")}.
-            </p>
-          )}
         </Card>
 
         <Card title="Work-up plan">
@@ -309,6 +296,35 @@ function Results({
               </li>
             ))}
           </ul>
+        </Card>
+        </div>
+
+        <Card title={`History (${history.covered.length} of ${history.covered.length + history.missed.length} key topics)`}>
+          {history.missed.length === 0 ? (
+            <p className="text-slate-700">You covered every key topic.</p>
+          ) : (
+            <>
+              <p className="text-sm text-slate-600">What you didn&apos;t ask about, and why it matters:</p>
+              <ul className="flex flex-col gap-3">
+                {history.missed.map((m) => (
+                  <li key={m.id} className="flex gap-3">
+                    <Mark good={false} />
+                    <div className="flex flex-col">
+                      <span className="text-slate-900">
+                        {m.label} <span className="text-xs text-slate-600">{m.category}</span>
+                      </span>
+                      <span className="text-sm text-slate-600">{m.why}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {history.covered.length > 0 && (
+            <p className="border-t border-slate-200 pt-3 text-sm text-slate-600">
+              Covered: {history.covered.map((h) => h.label).join(", ")}.
+            </p>
+          )}
         </Card>
       </div>
 
