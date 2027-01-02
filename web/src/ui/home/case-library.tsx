@@ -48,7 +48,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
             aria-pressed={mode === o.value}
             className={
               "min-h-11 rounded-full text-sm transition " +
-              (mode === o.value ? "bg-teal-700 font-semibold text-white" : "font-medium text-slate-700 hover:text-slate-900")
+              (mode === o.value ? "bg-blue-600 font-semibold text-white" : "font-medium text-slate-700 hover:text-slate-900")
             }
           >
             {o.label}
@@ -82,7 +82,7 @@ function FilterSidebar({
                   type="checkbox"
                   checked={filters[group.key].includes(o.value)}
                   onChange={() => onToggle(group.key, o.value)}
-                  className="size-4 accent-teal-700"
+                  className="size-4 accent-blue-600"
                 />
                 {o.label}
               </span>
@@ -92,7 +92,7 @@ function FilterSidebar({
         </fieldset>
       ))}
       {hasFilters(filters) && (
-        <button onClick={onClear} className="self-start text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-900">
+        <button onClick={onClear} className="self-start text-sm font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-800">
           Clear filters
         </button>
       )}
@@ -106,22 +106,22 @@ function IntakeCard({ c }: { c: CaseSummary }) {
     <li>
       <Link
         href={`/diagnose/${c.id}`}
-        className="group flex h-full flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-teal-600 hover:shadow-md"
+        className="group flex h-full flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-500 hover:shadow-md"
       >
         <span className="flex justify-between gap-2 font-mono text-xs text-slate-600">
           <span>INTAKE · {shortPlace(c.place).toUpperCase()}</span>
           <span className={real ? "text-emerald-700" : ""}>{real ? "REAL RECORD" : "SYNTHETIC"}</span>
         </span>
         <span className="text-sm font-semibold text-slate-700">{c.patientLine}</span>
-        <h3 className="text-xl font-semibold leading-snug text-slate-900 group-hover:text-teal-800">
+        <h3 className="text-xl font-semibold leading-snug text-slate-900 group-hover:text-blue-700">
           <span aria-hidden="true">“</span>
           {c.title}
           <span aria-hidden="true">”</span>
         </h3>
         <p className="flex-1 text-sm leading-relaxed text-slate-600">{c.blurb}</p>
         <span className="flex items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-3">
-          <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs text-teal-900">{c.station}</span>
-          <span className="text-sm font-semibold text-teal-700">Start →</span>
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs text-blue-800">{c.station}</span>
+          <span className="text-sm font-semibold text-blue-700">Start →</span>
         </span>
       </Link>
     </li>
@@ -142,7 +142,7 @@ function ManageCard() {
       </p>
       <Link
         href="/case/sepsis"
-        className="self-start rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+        className="self-start rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
       >
         Start Manage mode →
       </Link>
@@ -206,7 +206,7 @@ export function CaseLibrary({ cases }: { cases: CaseSummary[] }) {
               <button
                 onClick={randomCase}
                 disabled={matching.length === 0}
-                className="min-h-11 rounded-full border-2 border-teal-700 bg-white px-5 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40"
+                className="min-h-11 rounded-full border-2 border-blue-600 bg-white px-5 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-40"
               >
                 Random patient from these
               </button>

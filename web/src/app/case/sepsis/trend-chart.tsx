@@ -34,26 +34,26 @@ export function TrendChart({ metric, series }: { metric: Metric; series: Series[
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${TITLES[metric]} by hour. ${spoken}.${goal === null ? "" : ` Goal: ${goal}.`}`}>
-      <text x={PAD.left} y={14} fontSize="12" fontWeight="600" fill="#334155">
+      <text x={PAD.left} y={14} fontSize="12" fontWeight="600" className="fill-slate-700">
         {TITLES[metric]}
       </text>
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#e2e8f0" />
-          <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill="#64748b">
+          <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-slate-200" />
+          <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" fontSize="10" className="fill-slate-600">
             {v}
           </text>
         </g>
       ))}
       {Array.from({ length: MAX_HOUR + 1 }, (_, h) => (
-        <text key={h} x={x(h)} y={H - 8} textAnchor="middle" fontSize="10" fill="#64748b">
+        <text key={h} x={x(h)} y={H - 8} textAnchor="middle" fontSize="10" className="fill-slate-600">
           h{h}
         </text>
       ))}
       {goal !== null && (
         <g>
-          <line x1={PAD.left} x2={W - PAD.right} y1={y(goal)} y2={y(goal)} stroke="#d97706" strokeDasharray="4 4" />
-          <text x={PAD.left + 4} y={y(goal) - 5} fontSize="10" fill="#b45309">
+          <line x1={PAD.left} x2={W - PAD.right} y1={y(goal)} y2={y(goal)} className="stroke-amber-500" strokeDasharray="4 4" />
+          <text x={PAD.left + 4} y={y(goal) - 5} fontSize="10" className="fill-amber-700">
             goal 65
           </text>
         </g>

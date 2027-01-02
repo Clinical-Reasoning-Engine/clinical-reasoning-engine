@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Lexend } from "next/font/google";
+import { PICK_THEME } from "@/ui/theme/theme";
+
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const lexend = Lexend({
+  variable: "--font-lexend",
   subsets: ["latin"],
 });
 
@@ -21,8 +23,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // PICK_THEME adds data-theme before React starts, so the two are allowed to differ.
+      suppressHydrationWarning
+      className={`${lexend.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Runs before anything is drawn, so a dark-mode page never flashes light first. */}
+        <script dangerouslySetInnerHTML={{ __html: PICK_THEME }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* First Tab stop on every page: jumps past the header. Each page's <main> has id="main". */}
         <a

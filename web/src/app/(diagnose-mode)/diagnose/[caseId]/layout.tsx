@@ -1,8 +1,6 @@
 // Frame for every page of one Diagnose-mode case: sign-in check, a header (app
-// name, progress, user, patient, chart) and the not-medical-advice footer. The
-// "exam-room" class gives these pages their dark colors (globals.css).
+// name, progress, user, patient, chart) and the not-medical-advice footer.
 
-import { Lexend } from "next/font/google";
 import Link from "next/link";
 
 import { RequireAuth } from "@/ui/auth/require-auth";
@@ -11,9 +9,8 @@ import { AttemptProvider } from "@/ui/diagnose/attempt-provider";
 import { Disclaimer } from "@/ui/diagnose/disclaimer";
 import { PatientBanner } from "@/ui/diagnose/patient-banner";
 import { StepNav } from "@/ui/diagnose/step-nav";
+import { ThemeToggle } from "@/ui/theme/theme-toggle";
 import { caseIds, chartForStudent, getCase, patientLine } from "@/services/cases";
-
-const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
 
 // Build one set of pages per known case; any other /diagnose/<id> is a 404.
 export function generateStaticParams() {
@@ -28,7 +25,7 @@ export default async function DiagnoseCaseLayout({ children, params }: LayoutPro
   const { patient, title } = diagnoseCase;
 
   return (
-    <div className={`exam-room flex flex-1 flex-col ${lexend.variable}`}>
+    <div className="flex flex-1 flex-col">
       <RequireAuth>
         <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 pt-4 sm:px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-800 hover:text-blue-700">
@@ -38,7 +35,10 @@ export default async function DiagnoseCaseLayout({ children, params }: LayoutPro
             Clinical Reasoning Engine
           </Link>
           <StepNav caseId={caseId} />
-          <UserBar />
+          <div className="flex items-center gap-3">
+            <UserBar />
+            <ThemeToggle />
+          </div>
           <div className="w-full border-t border-slate-200 pt-3">
             <PatientBanner
               name={patient.name}

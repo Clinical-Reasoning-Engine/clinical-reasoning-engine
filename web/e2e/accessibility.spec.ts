@@ -20,64 +20,71 @@ async function expectNoProblems(page: Page) {
   expect(problems.join("\n")).toBe("");
 }
 
-test.describe("accessibility", () => {
-  for (const path of ["/", "/login", "/privacy", "/terms"]) {
-    test(`${path} has no problems axe can find`, async ({ page }) => {
-      await page.goto(path);
+// Each theme has its own colors, so each one gets the contrast check.
+for (const theme of ["light", "dark"] as const) {
+  test.describe(`accessibility, ${theme}`, () => {
+    test.use({ colorScheme: theme });
+
+    for (const path of ["/", "/login", "/privacy", "/terms"]) {
+      test(`${path} has no problems axe can find`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expectNoProblems(page);
+      });
+    }
+
+    test("the landing page on a phone, with filters open and no matches, and Manage", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Filters" }).click();
+      await expectNoProblems(page);
+      await page.getByRole("button", { name: "Manage", exact: true }).click();
+      await expectNoProblems(page);
+    });
+
+    test("a whole Diagnose case", async ({ page }) => {
+      await signInAsGuest(page, CASE);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoProblems(page);
+
+      await page.getByRole("button", { name: "Open chart" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoProblems(page);
+      await page.keyboard.press("Escape");
+
+      await page.goto(`${CASE}/workup`);
+      await ask(page, "Do you smoke?", "pack");
+      await orderTest(page, "12-lead ECG");
+      await expectNoProblems(page);
+
+      await page.getByLabel("#1 Most likely (your diagnosis)").fill("NSTEMI");
+      await page.getByLabel("#2", { exact: true }).fill("Acute pericarditis");
+      await page.getByLabel("#3", { exact: true }).fill("Aortic dissection");
+      await page.getByRole("button", { name: "Submit and see results" }).click();
+      await page.waitForURL("**/results");
+      await expect(page.getByText("Key teaching points")).toBeVisible();
+      await expectNoProblems(page);
+
+      await page.goto("/attempts");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoProblems(page);
     });
-  }
 
-  test("the landing page on a phone, with filters open and no matches, and Manage", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 700 });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Filters" }).click();
-    await expectNoProblems(page);
-    await page.getByRole("button", { name: "Manage", exact: true }).click();
-    await expectNoProblems(page);
+    test("the Manage case, from first hour to debrief", async ({ page }) => {
+      await page.goto("/case/sepsis");
+      await page.getByRole("button", { name: /Norepinephrine/i }).click();
+      await page.getByRole("button", { name: "Advance 1 hour" }).click();
+      await expectNoProblems(page);
+      await page.getByRole("button", { name: "Commit to diagnosis" }).click();
+      await expectNoProblems(page);
+      await page.getByRole("button", { name: /pneumonia/i }).first().click();
+      await expect(page.getByText("Your decisions")).toBeVisible();
+      await expectNoProblems(page);
+    });
   });
+}
 
-  test("a whole Diagnose case", async ({ page }) => {
-    await signInAsGuest(page, CASE);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expectNoProblems(page);
-
-    await page.getByRole("button", { name: "Open chart" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expectNoProblems(page);
-    await page.keyboard.press("Escape");
-
-    await page.goto(`${CASE}/workup`);
-    await ask(page, "Do you smoke?", "pack");
-    await orderTest(page, "12-lead ECG");
-    await expectNoProblems(page);
-
-    await page.getByLabel("#1 Most likely (your diagnosis)").fill("NSTEMI");
-    await page.getByLabel("#2", { exact: true }).fill("Acute pericarditis");
-    await page.getByLabel("#3", { exact: true }).fill("Aortic dissection");
-    await page.getByRole("button", { name: "Submit and see results" }).click();
-    await page.waitForURL("**/results");
-    await expect(page.getByText("Key teaching points")).toBeVisible();
-    await expectNoProblems(page);
-
-    await page.goto("/attempts");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expectNoProblems(page);
-  });
-
-  test("the Manage case, from first hour to debrief", async ({ page }) => {
-    await page.goto("/case/sepsis");
-    await page.getByRole("button", { name: /Norepinephrine/i }).click();
-    await page.getByRole("button", { name: "Advance 1 hour" }).click();
-    await expectNoProblems(page);
-    await page.getByRole("button", { name: "Commit to diagnosis" }).click();
-    await expectNoProblems(page);
-    await page.getByRole("button", { name: /pneumonia/i }).first().click();
-    await expect(page.getByText("Your decisions")).toBeVisible();
-    await expectNoProblems(page);
-  });
-
+test.describe("accessibility by keyboard and zoom", () => {
   test("the skip link is the first Tab stop and jumps to the page's content", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

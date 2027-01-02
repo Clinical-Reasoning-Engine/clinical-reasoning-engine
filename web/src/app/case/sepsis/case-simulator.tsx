@@ -128,8 +128,8 @@ export function CaseSimulator() {
             })}
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <TrendChart metric="map" series={[{ label: "You", values: vitalsPath, color: "#2563eb" }]} />
-            <TrendChart metric="hr" series={[{ label: "You", values: vitalsPath, color: "#2563eb" }]} />
+            <TrendChart metric="map" series={[{ label: "You", values: vitalsPath, color: "var(--color-blue-500)" }]} />
+            <TrendChart metric="hr" series={[{ label: "You", values: vitalsPath, color: "var(--color-blue-500)" }]} />
           </div>
         </div>
 
@@ -323,8 +323,8 @@ function Debrief({ actions, log, asked, diagnosis }: { actions: Action[]; log: H
               key={metric}
               metric={metric}
               series={[
-                { label: "Real patient", values: real, color: "#64748b", dashed: true },
-                { label: "You", values: vitalsPath, color: "#2563eb" },
+                { label: "Real patient", values: real, color: "var(--color-slate-500)", dashed: true },
+                { label: "You", values: vitalsPath, color: "var(--color-blue-500)" },
               ]}
             />
           ))}
