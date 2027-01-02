@@ -7,7 +7,7 @@
 - **About $0.0003 per question,** or 3 cents for 100 questions.
 - **Today it's $0.** We're on Groq's free tier. It can't send a bill, but it's small: about 5 or 6 new questions a minute for everyone
   together.
-- **A class of 30 doing 5 cases each: about $1.** A $10 cap covers about 36,000 questions.
+- **A class of 30 doing 5 cases each: about $1.** $20 covers about 72,000 questions.
 - **The limit that matters is speed, not money.**
 
 ## How we got the cost
@@ -59,24 +59,34 @@ Past the limit, nothing breaks: the keyword patient answers and the chat says so
 
 - **One person demos at a time.** The free tier can handle one person asking at a normal pace.
 - **Ask Daniel the demo questions shortly before.** Remembered answers are free and instant, as long as the server hasn't restarted.
-- **If visitors try it themselves,** move to the paid tier that day with a cap.
+- **Before the finals, move to the paid tier with a $20 cap** (Gor, January 1). Then several visitors can ask at once.
+- **Our own limits still apply:** 8 questions a minute and 40 a day per student account.
 
 ## Funding plan
 
 | Stage | Plan | Cost | Who pays |
 | --- | --- | --- | --- |
-| Now to the demo | Free tier | $0 | Nobody |
-| Testing with students, or an open demo day | Paid tier with a **$10 a month cap** (Richie's suggestion) | At most $10 a month | **Team to decide.** For example, $2.50 each |
+| Until shortly before the finals | Free tier | $0 | Nobody |
+| The finals, and testing with students | Paid tier with a **$20 a month cap** (Gor, January 1) | We expect under $1; about $20 at most | The team. Who adds the card isn't decided |
 | A real class | Paid tier with a cap | About $1 to $3 per class | The department, or a small student project grant |
 
-Set the cap **before** adding a card. Groq has spend limits; a warning email alone doesn't stop anything (`docs/security.md`). We haven't
-looked into grants.
+**Groq bills after you use it.** From what we found, you don't load credits first: you add a card and pay for what you used. So the cap
+is what keeps us at $20 ([Groq's guide](https://console.groq.com/docs/spend-limits)):
+
+1. Upgrade to the Developer tier and add the card. The free tier has no cap setting.
+2. **Right after that,** set a $20 monthly limit in Settings → Billing → Limits, with email alerts at 50% and 75%.
+3. Go back to the free tier after the finals.
+
+The cap updates every 10 to 15 minutes, so a busy moment can go slightly over. When it's reached, Groq refuses new questions and the
+keyword patient answers. The cap restarts on the 1st of each month.
+
+We haven't looked into grants.
 
 ## Before we hand this in
 
 - [ ] Run `npm run check:patient` once, then read the real token counts in the Groq console and replace the 150 estimate.
 - [ ] Check our account's real limits in the Groq console.
-- [ ] Decide as a team who pays if we move to the paid tier.
+- [ ] Decide who adds the card, and how we split it.
 - [ ] Ask the professor what to hand in, by when, and in what format (SCRUM-37).
 
 **Sources:** our own prompt (`web/src/domain/diagnose/ai-patient.ts`), counted with OpenAI's `o200k_base` tokenizer on January 1, 2027.

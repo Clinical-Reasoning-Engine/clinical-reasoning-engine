@@ -13,8 +13,8 @@ Vercel's plan was checked on December 31; look at the Groq and Firebase plans in
 | Groq (AI patient) | Free | Groq answers 429 and the keyword patient takes over |
 | Firebase (sign-in, saved results) | Spark | sign-in or saving stops until the limit resets |
 
-**Before upgrading any of these or adding a card, set a hard limit first.** A budget alert only sends an email. Groq has
-spend limits, Vercel Pro has Spend Management (turn on pausing), and Firebase has spend caps for some services.
+**When you upgrade any of these or add a card, set a hard limit right away.** A budget alert only sends an email. Groq has
+spend limits (only after you upgrade), Vercel Pro has Spend Management (turn on pausing), and Firebase has spend caps for some services.
 
 **If something looks wrong:** delete the Groq key in the Groq console. The keyword patient takes over and nothing else breaks.
 
